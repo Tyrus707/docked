@@ -50,6 +50,20 @@ enum Offload {
         return folder
     }
 
+    // Converted games in an offload folder that no record points to. Each one's home is its console's folder in the library.
+    struct Lost: Equatable { var home: String, away: String, titleID: String }
+    static func lost(in root: URL, known: Set<String>, home lib: URL, id: (URL) -> String? = titleID(of:)) -> [Lost] {
+        let fm = FileManager.default
+        var r: [Lost] = []
+        for c in (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
+            for a in (try? fm.contentsOfDirectory(at: c, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] where a.pathExtension == "app" && !known.contains(a.standardizedFileURL.path) {
+                guard let t = id(a) else { continue }
+                r.append(Lost(home: lib.appendingPathComponent(c.lastPathComponent, isDirectory: true).appendingPathComponent(a.lastPathComponent).path, away: a.path, titleID: t))
+            }
+        }
+        return r.sorted { $0.home < $1.home }
+    }
+
     // Back to its place on this Mac
     static func bring(_ away: URL, home: URL) throws {
         let fm = FileManager.default

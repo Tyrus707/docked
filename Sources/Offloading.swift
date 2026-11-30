@@ -21,7 +21,32 @@ extension Model {
         if inLibrary(u.appendingPathComponent("x")) || ownedFolders.contains(where: { $0.standardizedFileURL.path == path }) || watched.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) {
             message = "That folder is part of your library, so games offloaded there would come straight back. Choose a folder outside it."; return nil
         }
-        offloadFolder = u; return u
+        offloadFolder = u; findOffloaded(force: true); return u
+    }
+
+    // Games in the offload folder that the library lost track of (a library file saved by an older Docked, or edited by hand)
+    // come back as offloaded, instead of staying out of the library while their files sit there.
+    func findOffloaded(force: Bool = false) {
+        struct Last { static var at = Date.distantPast }
+        guard force || Date().timeIntervalSince(Last.at) > 600, let root = offloadFolder, drive(of: root.path)?.connected != false else { return }
+        Last.at = Date()
+        let known = Set(library.offloaded.values.map { URL(fileURLWithPath: $0).standardizedFileURL.path }), lib = libraryFolder
+        DispatchQueue.global(qos: .utility).async {
+            let found = Offload.lost(in: root, known: known, home: lib)
+            guard !found.isEmpty else { return }
+            DispatchQueue.main.async { self.adoptOffloaded(found) }
+        }
+    }
+    func adoptOffloaded(_ found: [Offload.Lost]) {
+        let here = Set(games.filter { !$0.missing }.map { $0.titleID.uppercased() })
+        var l = library, back: [String] = []
+        for f in found where l.offloaded[f.home] == nil && !here.contains(f.titleID.uppercased()) && !FileManager.default.fileExists(atPath: f.home) {
+            l.addApp(f.home, f.titleID); l.offloaded[f.home] = f.away; back.append(URL(fileURLWithPath: f.home).deletingPathExtension().lastPathComponent)
+        }
+        guard !back.isEmpty else { return }
+        library = l; reload()
+        let what = back.count == 1 ? "\(back[0]) is back in your library, offloaded to \(offloadName(found[0].away))." : "\(back.count) offloaded games are back in your library."
+        tell(what); logActivity("Offloaded games found", detail: back.prefix(8).joined(separator: ", "))
     }
 
     // ---- Offload: the files go, the tile stays ----

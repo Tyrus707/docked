@@ -124,7 +124,7 @@ struct LibraryData: Codable, Equatable {
         var gone: [Game] = []
         for (p, id) in apps where !paths.contains(p) {
             if exists(p) { continue }   // read again next time
-            if here.contains(id) { apps[p] = nil; continue }
+            if here.contains(id), offloaded[p] == nil { apps[p] = nil; continue }   // an offloaded copy stays, even with another copy here
             gone.append(Game(url: URL(fileURLWithPath: p), name: URL(fileURLWithPath: p).deletingPathExtension().lastPathComponent, titleID: id, needs: gameMinimum, missing: true))
         }
         return gone.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
