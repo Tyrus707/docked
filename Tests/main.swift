@@ -950,6 +950,13 @@ do {
     let j = JSONEncoder(); j.dateEncodingStrategy = .iso8601; let d = JSONDecoder(); d.dateDecodingStrategy = .iso8601
     check((try? d.decode(LibraryData.self, from: j.encode(l)))?.offloaded["/g/A.app"] == "/c/A.app", "where an offloaded game is, is saved")
     l.removeApp("/g/A.app"); check(l.offloaded.isEmpty, "a game taken out of the library forgets where it was offloaded")
+    var two = LibraryData(); two.addApp("/g/B.app", "0200"); two.addApp("/g/B copy.app", "0200"); two.offloaded["/g/B copy.app"] = "/c/B copy.app"
+    let bHere = Game(url: URL(fileURLWithPath: "/g/B.app"), name: "B", titleID: "0200")
+    check(two.settle(found: [bHere], exists: { _ in false }).count == 1 && two.apps["/g/B copy.app"] != nil, "an offloaded copy of a game stays, with another copy here")
+    let sw = cloud.appendingPathComponent("Switch/Lost Game.app"), seen = cloud.appendingPathComponent("Switch/Known.app")
+    for u in [sw, seen] { try? fm.createDirectory(at: u, withIntermediateDirectories: true) }
+    let lost = Offload.lost(in: cloud, known: [seen.standardizedFileURL.path], home: base.appendingPathComponent("lib"), id: { $0.lastPathComponent == "Lost Game.app" ? "0300" : "0400" })
+    check(lost == [Offload.Lost(home: base.appendingPathComponent("lib/Switch/Lost Game.app").path, away: sw.path, titleID: "0300")], "a converted game left in the offload folder with no record is found, with its home in the library")
     try? fm.removeItem(at: base)
 }
 
