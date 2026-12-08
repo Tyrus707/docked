@@ -11,7 +11,15 @@ struct SettingsSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack { Text("Settings").font(.title2.weight(.semibold)); Spacer(); Text("Docked \(appVersion)").font(.callout).foregroundStyle(.secondary) }
-            Picker("Section", selection: $tab) { ForEach(Tab.allCases, id: \.self) { Text($0.rawValue).tag($0) } }.pickerStyle(.segmented).labelsHidden()
+            // Not a segmented Picker: with 8 tabs its segments all take the widest label's width, which is wider than the sheet,
+            // so SwiftUI widened the whole sheet's content past its 660-point frame and centred it, cutting off both sides.
+            // These tabs share whatever width there is.
+            HStack(spacing: 2) { ForEach(Tab.allCases, id: \.self) { t in
+                Button { tab = t } label: {
+                    Text(t.rawValue).lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity).padding(.vertical, 5)
+                        .foregroundStyle(tab == t ? Color.white : style.text).background(tab == t ? style.button : .clear, in: RoundedRectangle(cornerRadius: 6)).contentShape(Rectangle())
+                }.buttonStyle(.plain).accessibilityAddTraits(tab == t ? .isSelected : [])
+            } }.padding(2).background(style.tile.opacity(0.7), in: RoundedRectangle(cornerRadius: 8)).accessibilityElement(children: .contain).accessibilityLabel("Section")
             ScrollView {
                 Group { switch tab { case .general: general; case .library: library; case .converting: converting; case .switchGames: SwitchDefaults(); case .retro: RetroSettings(); case .friends: FriendsSettings(); case .tv: TVSettings(stream: model.streaming); case .tools: tools } }
                     .frame(maxWidth: .infinity, alignment: .topLeading).padding(.leading, 2).padding(.trailing, 14).padding(.vertical, 4)
