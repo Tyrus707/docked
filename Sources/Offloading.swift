@@ -3,7 +3,7 @@ import AppKit
 // Offloading games to free space on this Mac, and downloading them again. See Offload.swift.
 extension Model {
     var offloadFolder: URL? {
-        get { UserDefaults.standard.string(forKey: "offloadFolder").map { URL(fileURLWithPath: Paths.now($0)) } }
+        get { UserDefaults.standard.string(forKey: "offloadFolder").map { Offload.home(URL(fileURLWithPath: Paths.now($0))) } }   // one saved inside Docked Games means Docked Games
         set { objectWillChange.send(); UserDefaults.standard.set(newValue?.path, forKey: "offloadFolder") }
     }
     var offloadedCount: Int { games.filter { $0.away != nil }.count }
@@ -16,7 +16,7 @@ extension Model {
         p.message = "Choose where offloaded games go: iCloud Drive, a Dropbox or Google Drive folder, or an external drive. Docked keeps them in a Docked Games folder there."
         guard p.runModal() == .OK, var u = p.url else { return nil }
         if let e = placeProblem(u) { message = e.localizedDescription; return nil }
-        if u.lastPathComponent != "Docked Games" { u.appendPathComponent("Docked Games", isDirectory: true); try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true) }
+        u = Offload.home(u); try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
         let path = u.standardizedFileURL.path
         if inLibrary(u.appendingPathComponent("x")) || ownedFolders.contains(where: { $0.standardizedFileURL.path == path }) || watched.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) {
             message = "That folder is part of your library, so games offloaded there would come straight back. Choose a folder outside it."; return nil
@@ -28,22 +28,34 @@ extension Model {
     // come back as offloaded, instead of staying out of the library while their files sit there.
     func findOffloaded(force: Bool = false) {
         struct Last { static var at = Date.distantPast }
-        let icloud = URL(fileURLWithPath: NSHomeDirectory() + "/Library/Mobile Documents/com~apple~CloudDocs/Docked Games", isDirectory: true)
-        let place = offloadFolder ?? (FileManager.default.fileExists(atPath: icloud.path) ? icloud : nil)   // a lost setting still finds games in iCloud Drive's Docked Games
-        guard force || Date().timeIntervalSince(Last.at) > 600, let root = place, drive(of: root.path)?.connected != false else { return }
+        guard force || Date().timeIntervalSince(Last.at) > 600 else { return }
         Last.at = Date()
-        let known = Set(library.offloaded.values.map { URL(fileURLWithPath: $0).standardizedFileURL.path }), lib = libraryFolder
+        let saved = offloadFolder, lib = libraryFolder
         DispatchQueue.global(qos: .utility).async {
-            let (found, later) = Offload.lost(in: root, known: known, home: lib)
-            if later { DispatchQueue.main.asyncAfter(deadline: .now() + 60) { self.findOffloaded(force: true) } }   // some were only in iCloud: their details are on the way
-            guard !found.isEmpty else { return }
-            DispatchQueue.main.async { self.adoptOffloaded(found) }
+            guard let root = saved ?? Offload.inICloud(), drive(of: root.path)?.connected != false else { return }   // a lost setting still finds iCloud Drive's Docked Games
+            let moved = Offload.flatten(root)
+            DispatchQueue.main.async {
+                if saved == nil { self.offloadFolder = root }
+                if !moved.isEmpty { var l = self.library; for (h, a) in l.offloaded { if let b = moved[a] { l.offloaded[h] = b } }; self.library = l; self.reload() }
+                let known = Set(self.library.offloaded.values.filter { Cloud.exists(URL(fileURLWithPath: $0)) }.map { URL(fileURLWithPath: $0).standardizedFileURL.path })
+                DispatchQueue.global(qos: .utility).async {
+                    let (found, later) = Offload.lost(in: root, known: known, home: lib)
+                    if later { DispatchQueue.main.asyncAfter(deadline: .now() + 60) { self.findOffloaded(force: true) } }   // some were only in iCloud: their details are on the way
+                    guard !found.isEmpty else { return }
+                    DispatchQueue.main.async { self.adoptOffloaded(found) }
+                }
+            }
         }
     }
     func adoptOffloaded(_ found: [Offload.Lost]) {
         let here = Set(games.filter { !$0.missing }.map { $0.titleID.uppercased() })
         var l = library, back: [String] = []
-        for f in found where l.offloaded[f.home] == nil && !here.contains(f.titleID.uppercased()) && !FileManager.default.fileExists(atPath: f.home) {
+        for f in found where !here.contains(f.titleID.uppercased()) && !FileManager.default.fileExists(atPath: f.home) {
+            let id = f.titleID.uppercased()
+            // a record for this game that points where it isn't (moved by hand, or into a folder that was renamed) is pointed at where it is
+            let old = l.offloaded.first { h, a in (h == f.home || l.apps[h] == id) && !Cloud.exists(URL(fileURLWithPath: a)) }?.key
+            if let o = old { l.offloaded[o] = f.away; back.append(URL(fileURLWithPath: o).deletingPathExtension().lastPathComponent); continue }
+            guard l.offloaded[f.home] == nil, !l.offloaded.contains(where: { l.apps[$0.key] == id }) else { continue }
             l.addApp(f.home, f.titleID); l.offloaded[f.home] = f.away; back.append(URL(fileURLWithPath: f.home).deletingPathExtension().lastPathComponent)
         }
         guard !back.isEmpty else { return }
