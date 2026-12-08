@@ -956,7 +956,7 @@ do {
     let sw = cloud.appendingPathComponent("Switch/Lost Game.app"), seen = cloud.appendingPathComponent("Switch/Known.app")
     for u in [sw, seen] { try? fm.createDirectory(at: u, withIntermediateDirectories: true) }
     let lost = Offload.lost(in: cloud, known: [seen.standardizedFileURL.path], home: base.appendingPathComponent("lib"), id: { $0.lastPathComponent == "Lost Game.app" ? "0300" : "0400" })
-    check(lost == [Offload.Lost(home: base.appendingPathComponent("lib/Switch/Lost Game.app").path, away: sw.path, titleID: "0300")], "a converted game left in the offload folder with no record is found, with its home in the library")
+    check(lost.found == [Offload.Lost(home: base.appendingPathComponent("lib/Switch/Lost Game.app").path, away: sw.path, titleID: "0300")] && !lost.later, "a converted game left in the offload folder with no record is found, with its home in the library")
     try? fm.removeItem(at: base)
 }
 

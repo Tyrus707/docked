@@ -51,17 +51,24 @@ enum Offload {
     }
 
     // Converted games in an offload folder that no record points to. Each one's home is its console's folder in the library.
+    // A game kept only in iCloud is read from its small Info.plist, fetched alone if needed; `later` says some are still on the way.
     struct Lost: Equatable { var home: String, away: String, titleID: String }
-    static func lost(in root: URL, known: Set<String>, home lib: URL, id: (URL) -> String? = titleID(of:)) -> [Lost] {
+    static func lost(in root: URL, known: Set<String>, home lib: URL, id: (URL) -> String? = titleID(of:)) -> (found: [Lost], later: Bool) {
         let fm = FileManager.default
-        var r: [Lost] = []
+        var r: [Lost] = [], later = false
         for c in (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
             for a in (try? fm.contentsOfDirectory(at: c, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] where a.pathExtension == "app" && !known.contains(a.standardizedFileURL.path) {
-                guard let t = id(a) else { continue }
+                guard let t = id(a) else {
+                    let plist = a.appendingPathComponent("Contents/Info.plist")
+                    if fm.fileExists(atPath: Cloud.placeholder(plist).path) || (try? plist.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]))?.ubiquitousItemDownloadingStatus == .notDownloaded {
+                        try? fm.startDownloadingUbiquitousItem(at: plist); later = true
+                    }
+                    continue
+                }
                 r.append(Lost(home: lib.appendingPathComponent(c.lastPathComponent, isDirectory: true).appendingPathComponent(a.lastPathComponent).path, away: a.path, titleID: t))
             }
         }
-        return r.sorted { $0.home < $1.home }
+        return (r.sorted { $0.home < $1.home }, later)
     }
 
     // Back to its place on this Mac

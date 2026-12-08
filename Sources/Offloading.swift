@@ -28,11 +28,14 @@ extension Model {
     // come back as offloaded, instead of staying out of the library while their files sit there.
     func findOffloaded(force: Bool = false) {
         struct Last { static var at = Date.distantPast }
-        guard force || Date().timeIntervalSince(Last.at) > 600, let root = offloadFolder, drive(of: root.path)?.connected != false else { return }
+        let icloud = URL(fileURLWithPath: NSHomeDirectory() + "/Library/Mobile Documents/com~apple~CloudDocs/Docked Games", isDirectory: true)
+        let place = offloadFolder ?? (FileManager.default.fileExists(atPath: icloud.path) ? icloud : nil)   // a lost setting still finds games in iCloud Drive's Docked Games
+        guard force || Date().timeIntervalSince(Last.at) > 600, let root = place, drive(of: root.path)?.connected != false else { return }
         Last.at = Date()
         let known = Set(library.offloaded.values.map { URL(fileURLWithPath: $0).standardizedFileURL.path }), lib = libraryFolder
         DispatchQueue.global(qos: .utility).async {
-            let found = Offload.lost(in: root, known: known, home: lib)
+            let (found, later) = Offload.lost(in: root, known: known, home: lib)
+            if later { DispatchQueue.main.asyncAfter(deadline: .now() + 60) { self.findOffloaded(force: true) } }   // some were only in iCloud: their details are on the way
             guard !found.isEmpty else { return }
             DispatchQueue.main.async { self.adoptOffloaded(found) }
         }
