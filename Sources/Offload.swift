@@ -65,7 +65,7 @@ enum Offload {
                     }
                     continue
                 }
-                r.append(Lost(home: lib.appendingPathComponent(c.lastPathComponent, isDirectory: true).appendingPathComponent(a.lastPathComponent).path, away: a.path, titleID: t))
+                r.append(Lost(home: lib.appendingPathComponent(c.lastPathComponent, isDirectory: true).appendingPathComponent(a.lastPathComponent).path, away: a.standardizedFileURL.path, titleID: t))
             }
         }
         return (r.sorted { $0.home < $1.home }, later)
