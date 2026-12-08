@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-// The things Docked keeps secret: the RetroAchievements token (never the password) and Sunshine's own pairing password.
+// The things Docked keeps secret: the RetroAchievements token (never the password).
 // They live in one file only this Mac's user can read. The login Keychain ties an item to the exact build that made it,
 // and Docked is ad-hoc signed, so after every update the old item was out of reach and the player had to sign in again.
 // The token is also what RetroArch reads from its own settings while a game plays, so a private file loses nothing.

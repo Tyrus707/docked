@@ -4,14 +4,14 @@ struct SettingsSheet: View {
     @EnvironmentObject var model: Model
     @EnvironmentObject var builder: Builder
     @Environment(\.dismiss) var dismiss
-    enum Tab: String, CaseIterable { case general = "General", library = "Library", converting = "Converting", switchGames = "Switch", retro = "Retro", friends = "Friends", tv = "TV", tools = "Setup" }
+    enum Tab: String, CaseIterable { case general = "General", library = "Library", converting = "Converting", switchGames = "Switch", retro = "Retro", friends = "Friends", tools = "Setup" }
     static var start = Tab.general   // set just before opening, to land on one tab
     @State private var tab = SettingsSheet.start
     private let phoneGames = xcodeGames()
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack { Text("Settings").font(.title2.weight(.semibold)); Spacer(); Text("Docked \(appVersion)").font(.callout).foregroundStyle(.secondary) }
-            // Not a segmented Picker: with 8 tabs its segments all take the widest label's width, which is wider than the sheet,
+            // Not a segmented Picker: with many tabs its segments all take the widest label's width, which is wider than the sheet,
             // so SwiftUI widened the whole sheet's content past its 660-point frame and centred it, cutting off both sides.
             // These tabs share whatever width there is.
             HStack(spacing: 2) { ForEach(Tab.allCases, id: \.self) { t in
@@ -21,7 +21,7 @@ struct SettingsSheet: View {
                 }.buttonStyle(.plain).accessibilityAddTraits(tab == t ? .isSelected : [])
             } }.padding(2).background(style.tile.opacity(0.7), in: RoundedRectangle(cornerRadius: 8)).accessibilityElement(children: .contain).accessibilityLabel("Section")
             ScrollView {
-                Group { switch tab { case .general: general; case .library: library; case .converting: converting; case .switchGames: SwitchDefaults(); case .retro: RetroSettings(); case .friends: FriendsSettings(); case .tv: TVSettings(stream: model.streaming); case .tools: tools } }
+                Group { switch tab { case .general: general; case .library: library; case .converting: converting; case .switchGames: SwitchDefaults(); case .retro: RetroSettings(); case .friends: FriendsSettings(); case .tools: tools } }
                     .frame(maxWidth: .infinity, alignment: .topLeading).padding(.leading, 2).padding(.trailing, 14).padding(.vertical, 4)
             }.frame(height: 470)
             Divider()

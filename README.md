@@ -63,8 +63,8 @@
       Sign in once and Docked shows which of your retro games have achievements, how many points they're worth, and your progress across the whole library.
     </td>
     <td valign="top">
-      <h3>📺 Play on any screen</h3>
-      Stream your library to a TV, iPad or another Mac with Moonlight. Docked sets up Sunshine for you, keeps it on your home network, and sends picture and sound.
+      <h3>🤝 Play with friends online</h3>
+      Switch games' local multiplayer works over the internet. Swap a code with a friend and play together.
     </td>
   </tr>
   <tr>
@@ -106,24 +106,6 @@
 
 Prefer a zip? [Docked.zip](https://github.com/Tyrus707/docked/releases/latest/download/Docked.zip) works the same. Docked updates itself after that, with signed updates.
 
-## 📺 Play on any screen
-
-1. In **Settings › TV**, switch **Streaming** on. Docked uses a signed Sunshine already on your Mac, or downloads the newest stable [Sunshine](https://github.com/SunshineStream/Sunshine) release, checks its signature and keeps it in its own hidden folder.
-2. Install [Moonlight](https://moonlight-stream.org/) on your TV, iPad or another Mac. It finds your Mac on the same network.
-3. Choose your Mac, read out the four-digit PIN and approve it in **Settings › TV**. Pick **Pixel-perfect**, **Balanced** or **Data saver**.
-
-<details>
-<summary><b>Tips for the smoothest stream</b></summary>
-<br>
-
-- Use Ethernet or 5 GHz Wi-Fi.
-- Pair your controller with the Mac over Bluetooth, not with the TV. Input goes straight into the game with less delay.
-- Streaming stays on your home network. Docked never opens ports on your router.
-- Docked uses VideoToolbox with HEVC where the TV supports it, H.264 as the fallback, and AV1 when the hardware can do it. It stops the stream when you quit and restarts it if it ever stops unexpectedly.
-- Sunshine is a separate open-source project under the GPL-3.0. Docked downloads it only when you ask and does not bundle it.
-
-</details>
-
 ## 💻 What you need
 
 | | Mac | macOS |
@@ -160,7 +142,7 @@ Yes. Add the drive as a library location. When it's unplugged its games show as 
 
 ## ❤️ Thanks
 
-Docked wouldn't exist without [nxnative](https://github.com/seedds/nxnative), [RetroArch](https://www.retroarch.com/), [RetroAchievements](https://retroachievements.org/), [Sunshine](https://github.com/SunshineStream/Sunshine) and [Moonlight](https://moonlight-stream.org/). Full credits are in [THIRD-PARTY.md](THIRD-PARTY.md).
+Docked wouldn't exist without [nxnative](https://github.com/seedds/nxnative), [RetroArch](https://www.retroarch.com/) and [RetroAchievements](https://retroachievements.org/). Full credits are in [THIRD-PARTY.md](THIRD-PARTY.md).
 
 Docked is free under the [MIT licence](LICENSE). Console names belong to their owners, and Docked isn't affiliated with Nintendo, Sony, Sega or anyone else.
 
