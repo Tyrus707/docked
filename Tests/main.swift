@@ -963,6 +963,14 @@ do {
     check(flat[deep.path] == cloud.appendingPathComponent("Switch/Deep.app").path && fm.fileExists(atPath: cloud.appendingPathComponent("Switch/Deep.app").path) && !fm.fileExists(atPath: cloud.appendingPathComponent("Switch/Docked Games").path), "a game in a nested Docked Games folder moves up, and the empty folders go")
     let drv = base.appendingPathComponent("icloud"); try? fm.createDirectory(at: drv.appendingPathComponent("NX Games/Docked Games"), withIntermediateDirectories: true)
     check(Offload.inICloud(drv)?.path == drv.appendingPathComponent("NX Games/Docked Games").path, "a Docked Games folder one folder down in iCloud Drive is found")
+    let mine = base.appendingPathComponent("mine/Twice.sfc"), theirs = Organize.folder("snes", in: cloud).appendingPathComponent("Twice.sfc")
+    for u in [mine, theirs] { try? fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try? Data(count: 64).write(to: u) }
+    check(Offload.already(mine, console: "snes", set: true, in: cloud)?.path == theirs.path, "a game already in the offload folder is found, so it isn't copied again")
+    try? Data(count: 65).write(to: theirs)
+    check(Offload.already(mine, console: "snes", set: true, in: cloud) == nil, "a different file with the same name there isn't taken for it")
+    let appHere = base.appendingPathComponent("mine/Odyssey.app"), appThere = Organize.folder("switch", in: cloud).appendingPathComponent("Super Mario Odyssey.app")
+    for u in [appHere, appThere] { try? fm.createDirectory(at: u, withIntermediateDirectories: true) }
+    check(Offload.already(appHere, console: "switch", set: false, in: cloud, id: { $0.lastPathComponent.contains("Odyssey") ? "0100000000010000" : "0100000000020000" })?.lastPathComponent == "Super Mario Odyssey.app", "a converted game already there under another name is found by its title")
     try? fm.removeItem(at: base)
 }
 

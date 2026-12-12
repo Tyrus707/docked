@@ -85,12 +85,18 @@ extension Model {
         for g in send { snapshotSave(g, "before offload") }
         filing = send.count == 1 ? "Offloading \(send[0].name)…" : "Offloading \(send.count) games…"
         DispatchQueue.global(qos: .userInitiated).async {
-            var sent: [(Game, URL)] = [], failed: [String] = []
+            var sent: [(Game, URL)] = [], failed: [String] = [], there: [String] = []
             for (i, g) in send.enumerated() {
                 if send.count > 1 { DispatchQueue.main.async { self.filing = "Offloading \(i + 1) of \(send.count)…" } }
                 if g.rom == nil { Artwork.keepAppIcon(g.titleID, from: g.url) }   // keep the art before its app leaves this Mac
-                do { sent.append((g, try Offload.send(g.url, console: g.rom?.console ?? consoleOf(g.titleID), set: g.rom != nil, to: root))) }
-                catch { failed.append("\(g.name): \(error.localizedDescription)") }
+                let console = g.rom?.console ?? consoleOf(g.titleID)
+                do {
+                    // already offloaded: that copy is used, and the one on this Mac goes to the Trash instead of being copied again
+                    if let have = Offload.already(g.url, console: console, set: g.rom != nil, in: root) {
+                        for f in [g.url] + (g.rom != nil ? Organize.companions(g.url) : []) { try FileManager.default.trashItem(at: f, resultingItemURL: nil) }
+                        sent.append((g, have)); there.append(g.name)
+                    } else { sent.append((g, try Offload.send(g.url, console: console, set: g.rom != nil, to: root))) }
+                } catch { failed.append("\(g.name): \(error.localizedDescription)") }
             }
             DispatchQueue.main.async {
                 self.filing = nil
@@ -103,7 +109,8 @@ extension Model {
                 if !say.isEmpty { self.message = say.joined(separator: "\n\n") }
                 if !sent.isEmpty {
                     let what = sent.count == 1 ? "\(sent[0].0.name) is offloaded to \(place)." : "\(sent.count) games are offloaded to \(place)."
-                    let detail = what + (drive(of: root.path) == nil ? " It leaves this Mac once \(place) has uploaded it. Saves stay here." : " Saves stay on this Mac.")
+                    var detail = what + (drive(of: root.path) == nil && there.count < sent.count ? " It leaves this Mac once \(place) has uploaded it. Saves stay here." : " Saves stay on this Mac.")
+                    if !there.isEmpty { detail += " " + (there.count == 1 ? "\(there[0]) was already in \(place), so nothing was copied and this Mac's copy went to the Trash." : "\(there.count) were already in \(place), so nothing was copied and this Mac's copies went to the Trash.") }
                     self.tell(detail); self.logActivity("Games offloaded", detail: detail)
                 }
             }
