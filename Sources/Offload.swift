@@ -50,6 +50,41 @@ enum Offload {
         return folder
     }
 
+    // The Docked Games folder for a chosen place. Choosing it, or a folder inside it (such as its Switch folder), means that one, so it never nests.
+    static func home(_ u: URL) -> URL {
+        let parts = u.standardizedFileURL.pathComponents
+        if let i = parts.firstIndex(of: "Docked Games") { return URL(fileURLWithPath: NSString.path(withComponents: Array(parts[...i])), isDirectory: true) }
+        return u.appendingPathComponent("Docked Games", isDirectory: true)
+    }
+    // A Docked Games folder in iCloud Drive, at its top or one folder down, for when Docked has no offload folder saved
+    static func inICloud(_ drive: URL = URL(fileURLWithPath: NSHomeDirectory() + "/Library/Mobile Documents/com~apple~CloudDocs")) -> URL? {
+        let fm = FileManager.default, top = drive.appendingPathComponent("Docked Games", isDirectory: true)
+        if fm.fileExists(atPath: top.path) { return top }
+        let dirs = (try? fm.contentsOfDirectory(at: drive, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
+        return dirs.map { $0.appendingPathComponent("Docked Games", isDirectory: true) }.first { fm.fileExists(atPath: $0.path) }
+    }
+    // Games an older Docked put in a Docked Games folder inside this one move up to where they belong. Returns each move, old path to new.
+    static func flatten(_ root: URL) -> [String: String] {
+        let fm = FileManager.default
+        var moved: [String: String] = [:]
+        func dirs(_ u: URL) -> [URL] { ((try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []).filter { var d: ObjCBool = false; return fm.fileExists(atPath: $0.path, isDirectory: &d) && d.boolValue && $0.pathExtension.isEmpty } }
+        let nested = ([root] + dirs(root)).map { $0.appendingPathComponent("Docked Games", isDirectory: true) }.filter { fm.fileExists(atPath: $0.path) }
+        for n in nested {
+            moved.merge(flatten(n)) { a, _ in a }
+            for c in dirs(n) {
+                let to = root.appendingPathComponent(c.lastPathComponent, isDirectory: true)
+                try? fm.createDirectory(at: to, withIntermediateDirectories: true)
+                for g in (try? fm.contentsOfDirectory(at: c, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
+                    let t = to.appendingPathComponent(g.lastPathComponent)
+                    if !fm.fileExists(atPath: t.path), (try? fm.moveItem(at: g, to: t)) != nil { moved[g.path] = t.path }
+                }
+                if ((try? fm.contentsOfDirectory(atPath: c.path)) ?? []).allSatisfy({ $0.hasPrefix(".") }) { try? fm.removeItem(at: c) }
+            }
+            if ((try? fm.contentsOfDirectory(atPath: n.path)) ?? []).allSatisfy({ $0.hasPrefix(".") }) { try? fm.removeItem(at: n) }
+        }
+        return moved.mapValues { var v = $0; while let n = moved[v] { v = n }; return v }   // follow a game moved twice to where it ends
+    }
+
     // Converted games in an offload folder that no record points to. Each one's home is its console's folder in the library.
     // A game kept only in iCloud is read from its small Info.plist, fetched alone if needed; `later` says some are still on the way.
     struct Lost: Equatable { var home: String, away: String, titleID: String }

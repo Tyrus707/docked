@@ -957,6 +957,12 @@ do {
     for u in [sw, seen] { try? fm.createDirectory(at: u, withIntermediateDirectories: true) }
     let lost = Offload.lost(in: cloud, known: [seen.standardizedFileURL.path], home: base.appendingPathComponent("lib"), id: { $0.lastPathComponent == "Lost Game.app" ? "0300" : "0400" })
     check(lost.found == [Offload.Lost(home: base.appendingPathComponent("lib/Switch/Lost Game.app").path, away: sw.path, titleID: "0300")] && !lost.later, "a converted game left in the offload folder with no record is found, with its home in the library")
+    check(Offload.home(cloud.appendingPathComponent("Switch")).path == cloud.path && Offload.home(cloud).path == cloud.path && Offload.home(base).lastPathComponent == "Docked Games", "choosing Docked Games or a folder in it never makes another inside")
+    let deep = cloud.appendingPathComponent("Switch/Docked Games/Switch/Deep.app"); try? fm.createDirectory(at: deep, withIntermediateDirectories: true)
+    let flat = Offload.flatten(cloud)
+    check(flat[deep.path] == cloud.appendingPathComponent("Switch/Deep.app").path && fm.fileExists(atPath: cloud.appendingPathComponent("Switch/Deep.app").path) && !fm.fileExists(atPath: cloud.appendingPathComponent("Switch/Docked Games").path), "a game in a nested Docked Games folder moves up, and the empty folders go")
+    let drv = base.appendingPathComponent("icloud"); try? fm.createDirectory(at: drv.appendingPathComponent("NX Games/Docked Games"), withIntermediateDirectories: true)
+    check(Offload.inICloud(drv)?.path == drv.appendingPathComponent("NX Games/Docked Games").path, "a Docked Games folder one folder down in iCloud Drive is found")
     try? fm.removeItem(at: base)
 }
 
