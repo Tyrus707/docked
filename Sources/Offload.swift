@@ -85,20 +85,20 @@ enum Offload {
         let fm = FileManager.default, top = drive.appendingPathComponent("Docked Games", isDirectory: true)
         if fm.fileExists(atPath: top.path) { return top }
         let dirs = (try? fm.contentsOfDirectory(at: drive, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []
-        return dirs.map { $0.appendingPathComponent("Docked Games", isDirectory: true) }.first { fm.fileExists(atPath: $0.path) }
+        return dirs.map { drive.appendingPathComponent($0.lastPathComponent, isDirectory: true).appendingPathComponent("Docked Games", isDirectory: true) }.first { fm.fileExists(atPath: $0.path) }
     }
     // Games an older Docked put in a Docked Games folder inside this one move up to where they belong. Returns each move, old path to new.
     static func flatten(_ root: URL) -> [String: String] {
         let fm = FileManager.default
         var moved: [String: String] = [:]
-        func dirs(_ u: URL) -> [URL] { ((try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []).filter { var d: ObjCBool = false; return fm.fileExists(atPath: $0.path, isDirectory: &d) && d.boolValue && $0.pathExtension.isEmpty } }
+        func dirs(_ u: URL) -> [URL] { ((try? fm.contentsOfDirectory(at: u, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []).map { u.appendingPathComponent($0.lastPathComponent) }.filter { var d: ObjCBool = false; return fm.fileExists(atPath: $0.path, isDirectory: &d) && d.boolValue && $0.pathExtension.isEmpty } }   // paths kept as given, not as the disk spells them
         let nested = ([root] + dirs(root)).map { $0.appendingPathComponent("Docked Games", isDirectory: true) }.filter { fm.fileExists(atPath: $0.path) }
         for n in nested {
             moved.merge(flatten(n)) { a, _ in a }
             for c in dirs(n) {
                 let to = root.appendingPathComponent(c.lastPathComponent, isDirectory: true)
                 try? fm.createDirectory(at: to, withIntermediateDirectories: true)
-                for g in (try? fm.contentsOfDirectory(at: c, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? [] {
+                for g in ((try? fm.contentsOfDirectory(at: c, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []).map({ c.appendingPathComponent($0.lastPathComponent) }) {
                     let t = to.appendingPathComponent(g.lastPathComponent)
                     if !fm.fileExists(atPath: t.path), (try? fm.moveItem(at: g, to: t)) != nil { moved[g.path] = t.path }
                 }
