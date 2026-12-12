@@ -50,6 +50,30 @@ enum Offload {
         return folder
     }
 
+    // A copy of this game already in the offload folder (offloaded before, or put there by hand), so nothing needs to move.
+    // Same name in its console's folder; a converted game whose title can be read there must also be the same game, and a game file the same size.
+    static func already(_ game: URL, console: String, set: Bool, in root: URL, id: (URL) -> String? = titleID(of:)) -> URL? {
+        let fm = FileManager.default, dir = Organize.folder(console, in: root)
+        let own = game.pathExtension == "app" ? id(game)?.uppercased() : nil
+        func size(_ u: URL) -> Int64? { (try? fm.attributesOfItem(atPath: u.path))?[.size] as? Int64 }
+        func same(_ u: URL) -> Bool {
+            guard Cloud.exists(u) else { return false }
+            if let own { return id(u).map { $0.uppercased() == own } ?? true }   // only in iCloud, so its title can't be read yet: the name is enough
+            if game.pathExtension == "app" { return true }
+            guard let a = size(game), let b = size(u) else { return true }
+            return a == b
+        }
+        if set, !Organize.companions(game).isEmpty {
+            let folder = dir.appendingPathComponent(game.deletingPathExtension().lastPathComponent, isDirectory: true)
+            return same(folder.appendingPathComponent(game.lastPathComponent)) ? folder : nil
+        }
+        let named = dir.appendingPathComponent(game.lastPathComponent)
+        if same(named) { return named }
+        guard let own else { return nil }   // a converted game renamed there is found by its title
+        let apps = ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles)) ?? []).filter { $0.pathExtension == "app" }
+        return apps.first { id($0)?.uppercased() == own }
+    }
+
     // The Docked Games folder for a chosen place. Choosing it, or a folder inside it (such as its Switch folder), means that one, so it never nests.
     static func home(_ u: URL) -> URL {
         let parts = u.standardizedFileURL.pathComponents
