@@ -79,7 +79,7 @@ struct ReviewView: View {
                     } }
                     if !model.forXcode { Picker("When it's done", selection: $model.after) { ForEach(After.allCases, id: \.self) { Text($0.label).tag($0) } }.fixedSize() }
                     if model.after == .leftovers, !model.forXcode { Text("Frees the most space. Adding an update later then takes the full time.").font(.callout).foregroundStyle(.secondary) }
-                    Toggle("Skip the pipeline step", isOn: $model.quick)
+                    Toggle("Skip preparing graphics ahead", isOn: $model.quick)
                     Text("Converts faster, but the game's first start takes longer and may stutter.").font(.caption).foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 4) {
                         Picker("Conversion speed", selection: $model.speed) { ForEach(Speed.allCases, id: \.self) { Text($0.label).tag($0) } }.pickerStyle(.segmented)
