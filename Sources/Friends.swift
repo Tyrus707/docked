@@ -72,7 +72,7 @@ enum Friends {
     static func pauseAirDrop(whilePID pid: Int32) {
         guard pid > 0 else { return }
         let sh = "/sbin/ifconfig awdl0 down; (while /bin/kill -0 \(pid) 2>/dev/null; do /bin/sleep 2; /sbin/ifconfig awdl0 down; done; /sbin/ifconfig awdl0 up) >/dev/null 2>&1 &"
-        let script = "do shell script \"\(sh)\" with administrator privileges with prompt \"Docked will pause AirDrop's Wi-Fi scanning while you play with friends, so the game doesn't lag. AirDrop comes back when the game closes.\""
+        let script = "do shell script \"\(sh)\" with administrator privileges with prompt \"Docked will pause AirDrop's Wi-Fi scanning while you play with friends to stop lag. AirDrop comes back when the game closes.\""
         let p = Process(); p.executableURL = URL(fileURLWithPath: "/usr/bin/osascript"); p.arguments = ["-e", script]
         p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
         try? p.run()
@@ -93,6 +93,6 @@ enum Friends {
     }
     // Why an older game can't be rebuilt yet. The links Docked keeps in Inputs are no use once the originals are gone.
     static func missingOriginals(_ name: String) -> String {
-        "Docked can't find \(name)'s original files. If you chose to move them to the Trash and haven't emptied it, put them back. Otherwise add the game again from where you keep your games, with its update and DLC. The links in Docked's Inputs folder only help while the original files are still there. Your save stays, and Play with friends is already switched on for this conversion."
+        "Docked can't find \(name)'s original files. If they're in the Trash, put them back. Otherwise add the game again with its update and DLC. Your save stays, and Play with friends is already on for this conversion."
     }
 }

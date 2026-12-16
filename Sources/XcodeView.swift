@@ -3,14 +3,14 @@ import SwiftUI
 let xcodeSteps: [(title: String, detail: String)] = [
     ("Sign in to Xcode", "In Xcode's menu, choose Settings, then Apple Accounts, and add your own Apple account. Only needed once."),
     ("Connect the iPhone or iPad", "Use a cable. Unlock it and tap Trust."),
-    ("Turn on Developer Mode", "On the device: Settings, Privacy & Security, Developer Mode. It restarts. The setting appears once Xcode has seen the device."),
+    ("Turn on Developer Mode", "On the device, go to Settings > Privacy & Security > Developer Mode. It restarts. The setting shows up after Xcode has seen the device."),
     ("Choose your team", "In Xcode, select the game's DmIOS project on the left, then the DmIOS target, then Signing & Capabilities. Turn on automatic signing and choose your name under Team."),
     ("Press Run", "At the top of Xcode, choose the game and then your device, and press the play button. The first time takes several minutes."),
     ("Trust yourself", "If the device won't open the app: Settings, General, VPN & Device Management, then your account."),
 ]
 let xcodeNotes = [
-    "With a free Apple account the app stops opening after 7 days. Press Run again to renew it. Don't delete it from the device first, because that deletes its saves.",
-    "If Xcode says your account can't use Increased Memory Limit, remove it under Signing & Capabilities. Bigger games may then close by themselves.",
+    "With a free Apple account the app stops opening after 7 days. Press Run again to renew it. Don't delete it from the device first, or you'll lose its saves.",
+    "If Xcode says your account can't use Increased Memory Limit, remove it under Signing & Capabilities. Bigger games may then crash.",
 ]
 struct XcodeStepsView: View {
     @EnvironmentObject var model: Model

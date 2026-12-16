@@ -96,8 +96,8 @@ enum InputError: LocalizedError, Equatable {
     case unsupported, mixed, missing
     var errorDescription: String? {
         switch self {
-        case .unsupported: return "That isn't a game dump this app can read. Add .nsp, .xci, .nsz, .xcz or .nup files, or a dump folder."
-        case .mixed: return "Add one game at a time: either its .nsp/.xci files together, one .nup file, or one folder."
+        case .unsupported: return "Docked can't read that. Add .nsp, .xci, .nsz, .xcz or .nup files, or a dump folder."
+        case .mixed: return "Add one game at a time: its .nsp/.xci files together, one .nup file, or one folder."
         case .missing: return "That file or folder can't be found."
         }
     }
@@ -228,15 +228,15 @@ enum ConvertWhen: String, Codable, CaseIterable {
     var note: String {
         switch self {
         case .now: return "Games start converting as soon as you add them."
-        case .plugged: return "Games convert only on the power adapter, with Low Power Mode off. Unplug or turn Low Power Mode on and it pauses, keeping its finished steps."
-        case .overnight: return "Games convert while you're away: on the power adapter, Low Power Mode off, from 11 PM to 7 AM or after 15 minutes without use."
+        case .plugged: return "Games convert only when plugged in with Low Power Mode off. Unplug or turn on Low Power Mode and it pauses without losing progress."
+        case .overnight: return "Games convert while you're away: plugged in, Low Power Mode off, from 11 PM to 7 AM or after 15 idle minutes."
         }
     }
 }
 // Why converting waits now, or nil when it may go. idle: seconds since the keyboard, mouse or a controller was last used.
 func convertWait(_ w: ConvertWhen, onPower: Bool, lowPower: Bool, hour: Int, idle: Double) -> String? {
     guard w != .now else { return nil }
-    if !onPower { return lowPower ? "Waiting for the power adapter and Low Power Mode to turn off" : "Waiting for the power adapter" }
+    if !onPower { return lowPower ? "Waiting to be plugged in, with Low Power Mode off" : "Waiting to be plugged in" }
     if lowPower { return "Waiting for Low Power Mode to turn off" }
     if w == .overnight, !(hour >= 23 || hour < 7), idle < 900 { return "Waiting for tonight" }
     return nil

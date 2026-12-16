@@ -30,7 +30,7 @@ struct SetupChecklist: View {
 
     @ViewBuilder func action(_ c: Check) -> some View {
         if c.installs {
-            Text("Docked carries its conversion tools. Putting them in place takes about a minute and 2.5 GB.").font(.callout).foregroundStyle(style.text)
+            Text("Docked comes with its conversion tools. Setting them up takes about a minute and 2.5 GB.").font(.callout).foregroundStyle(style.text)
             if model.installing { HStack { ProgressView().controlSize(.small); Text("Installing…") } } else { Button("Install Conversion Tools") { model.install() } }
         } else if c.title.hasPrefix("Xcode") {
             Text("Download \(c.title) from Apple and move it to Applications. You need a free Apple account. It's large, so this takes a while. \(c.detail == "Not installed" ? "" : c.detail + ".")").font(.callout).foregroundStyle(style.text).fixedSize(horizontal: false, vertical: true)
@@ -39,7 +39,7 @@ struct SetupChecklist: View {
             Text("A free download from Apple that Docked can start for you.").font(.callout).foregroundStyle(style.text)
             if model.fetching { HStack { ProgressView().controlSize(.small); Text("Downloading from Apple…") } } else { Button("Download It") { model.fetchMetal() } }
         } else if !c.fix.isEmpty {
-            Text(c.fix.hasPrefix("sudo") ? "Apple asks you to accept its licence yourself. Paste this in Terminal, press Return, type your Mac's password, then follow what it says." : "\(c.detail). Paste this in Terminal and press Return.").font(.callout).foregroundStyle(style.text).fixedSize(horizontal: false, vertical: true)
+            Text(c.fix.hasPrefix("sudo") ? "Apple needs you to accept its licence yourself. Paste this in Terminal, press Return, type your Mac's password, then follow the prompts." : "\(c.detail). Paste this in Terminal and press Return.").font(.callout).foregroundStyle(style.text).fixedSize(horizontal: false, vertical: true)
             Text(c.fix).font(.caption.monospaced()).textSelection(.enabled).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
             Button(copied ? "Copied. Paste It in Terminal" : "Copy and Open Terminal") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(c.fix, forType: .string); copied = true; NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")); DispatchQueue.main.asyncAfter(deadline: .now() + 6) { copied = false } }
         } else { Text(c.detail).font(.callout).foregroundStyle(style.text) }

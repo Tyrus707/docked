@@ -152,7 +152,7 @@ enum Engine {
         try manifest.write(to: next.appendingPathComponent(".dockside-engine.json"))
         try Data((sig.base64EncodedString() + "\n").utf8).write(to: next.appendingPathComponent(".dockside-engine.sig"))
         guard installed(next, key: key, app: app)?.commit == i.commit else { throw EngineError("The new engine could not be put in place. Nothing was changed.") }
-        guard works(next) else { throw EngineError("The new engine did not start on this Mac, so Docked kept the one you have.") }
+        guard works(next) else { throw EngineError("The new engine didn't start on this Mac, so Docked kept your current one.") }
         good = true; return next
     }
     // A difference: what went is removed, then what is new or changed is put in. Every path stays inside the engine.

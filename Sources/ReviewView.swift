@@ -49,7 +49,7 @@ struct ReviewView: View {
             Picker("Make it for", selection: $model.target) { Text("Mac").tag(Target.mac); Text("iPhone or iPad").tag(Target.phone) }.pickerStyle(.segmented).fixedSize().whenChanged(model.target) { if model.target == .phone { model.recheckPhone() } }
             if model.target == .phone {
                 HStack { Text("Install with"); Picker("Install with", selection: $model.way) { Text("Xcode").tag(InstallWay.xcode); Text(".ipa file").tag(InstallWay.ipa) }.pickerStyle(.segmented).labelsHidden().fixedSize() }
-                Text(model.way == .xcode ? "Xcode signs the game with your Apple account and installs it over a cable. Docked keeps the game's leftovers, because Xcode needs them." : "Makes an .ipa file that you install with a sideloading tool. Many of those tools can't install a file this big.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(model.way == .xcode ? "Xcode signs the game with your Apple account and installs it over a cable. Docked keeps the game's leftovers, which Xcode needs." : "Makes an .ipa file that you install with a sideloading tool. Many of those tools can't install a file this big.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Label("Needs an \(phoneNeeds)", systemImage: "iphone").font(.callout).foregroundStyle(style.warn).fixedSize(horizontal: false, vertical: true)
                 ForEach(model.phoneChecks.filter { !$0.ok }) { c in HStack { Image(systemName: "circle").foregroundStyle(.secondary).accessibilityLabel("Not done"); VStack(alignment: .leading) { Text(c.title); Text(c.detail).font(.caption).foregroundStyle(.secondary) }; Spacer(); if !c.fix.isEmpty { Button("Copy Command") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(c.fix, forType: .string) } } } }
                 if !model.phoneChecks.isEmpty, !model.phoneSet { HStack { Text("Paste each command in Terminal, then check again.").font(.callout).foregroundStyle(.secondary); Button("Check Again") { model.recheckPhone() } } }
@@ -64,13 +64,13 @@ struct ReviewView: View {
             if let n = model.reviewNote { Label(n, systemImage: "exclamationmark.circle").foregroundStyle(style.danger).font(.callout).fixedSize(horizontal: false, vertical: true) }
             if model.target == .mac {
                 Toggle("Enable multiplayer - experimental", isOn: $model.reviewFriends)
-                Text("Adds the friends switch to the finished game and turns Play with friends on. Experimental; you can turn it off in Game Settings.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("Adds Play with friends to the finished game and turns it on. Experimental. You can turn it off in Game Settings.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Button { withAnimation(still ? nil : .easeOut(duration: 0.15)) { more.toggle() } } label: { HStack(spacing: 6) { Image(systemName: "chevron.right").font(.caption.weight(.bold)).rotationEffect(.degrees(more ? 90 : 0)); Text("More options"); Spacer(); if !more { Text(summary).font(.callout).foregroundStyle(.secondary).lineLimit(1) } }.contentShape(Rectangle()) }.buttonStyle(.plain).accessibilityValue(more ? "Open" : "Closed")
             if more {
                 VStack(alignment: .leading, spacing: 10) {
                     if model.target == .mac, model.organized, model.existing == nil {
-                        Text("This game goes into its console's folder in your library automatically. Turn off \"Keep the library organized\" to choose a folder yourself.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text("This game goes into its console's folder in your library. Turn off \"Keep the library organized\" to choose a folder yourself.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     } else if model.target == .mac { HStack {
                         Text("Save game to")
                         Label(FileManager.default.displayName(atPath: model.reviewPlace.path), systemImage: "folder").help(model.reviewPlace.path)

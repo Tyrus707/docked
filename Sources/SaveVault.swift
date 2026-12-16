@@ -13,7 +13,7 @@ struct SaveVaultView: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Save Vault").font(.title2.weight(.semibold))
-                Text("Dated copies of \(game.name)'s progress, kept on this Mac. Nothing is sent anywhere.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("Dated copies of \(game.name)'s progress, kept on this Mac.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
                 Image(systemName: data.hasSave ? "checkmark.circle.fill" : "circle").foregroundStyle(data.hasSave ? style.ok : Color.secondary).accessibilityHidden(true)
@@ -29,7 +29,7 @@ struct SaveVaultView: View {
             }
             Divider()
             if backups.isEmpty {
-                Label("No saved copies yet. Docked makes one before converting, offloading or moving this game to the Trash, and keeps the newest 3.", systemImage: "clock")
+                Label("No copies yet. Docked makes one before converting, offloading or trashing this game, and keeps the newest 3.", systemImage: "clock")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
                 ScrollView {
@@ -49,7 +49,7 @@ struct SaveVaultView: View {
                     }
                 }.frame(maxHeight: 280)
             }
-            Text("Using a copy keeps the save you have now as another dated copy first.").font(.caption).foregroundStyle(.secondary)
+            Text("Using a copy saves your current progress as another copy first.").font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("Show Saves in Finder") { model.reveal(data.hasSave ? data.save : data.backups) }
                 Spacer()

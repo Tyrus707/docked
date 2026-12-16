@@ -19,7 +19,7 @@ extension Model {
         u = Offload.home(u); try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
         let path = u.standardizedFileURL.path
         if inLibrary(u.appendingPathComponent("x")) || ownedFolders.contains(where: { $0.standardizedFileURL.path == path }) || watched.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) {
-            message = "That folder is part of your library, so games offloaded there would come straight back. Choose a folder outside it."; return nil
+            message = "That folder is inside your library, so offloaded games would come right back. Pick a folder outside it."; return nil
         }
         offloadFolder = u; findOffloaded(force: true); return u
     }

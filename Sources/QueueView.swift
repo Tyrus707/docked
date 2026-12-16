@@ -23,7 +23,7 @@ struct CleanUpView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(model.cleaning?.one.map { "Clean Up \($0.name)" } ?? "Clean Up").font(.title2.weight(.semibold))
-            Text("Your games, saves and settings always stay. Open a game and check that it works first.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Your games, saves and settings stay. Check that a game works first.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if model.cleaning?.ready != true { HStack { ProgressView().controlSize(.small); Text("Measuring…").foregroundStyle(.secondary) }.frame(height: 80) }
             else {
                 ScrollView {
@@ -43,7 +43,7 @@ struct CleanUpView: View {
                         }
                     }
                 }.frame(height: min(330, CGFloat(items.count) * 60 + 4)).background(style.tile).clipShape(RoundedRectangle(cornerRadius: 8))
-                Text(chosen.isEmpty ? "Nothing chosen." : "Up to \(byteText(chosen.reduce(0) { $0 + $1.bytes })). Less is freed where files share space with the game.").font(.callout).foregroundStyle(.secondary)
+                Text(chosen.isEmpty ? "Nothing chosen." : "Up to \(byteText(chosen.reduce(0) { $0 + $1.bytes })). Less if files share space with the game.").font(.callout).foregroundStyle(.secondary)
             }
             HStack { Spacer(); Button("Cancel") { model.cleaning = nil }.keyboardShortcut(.cancelAction); Button("Remove") { if let c = model.cleaning { model.doCleanUp(c) } }.disabled(chosen.isEmpty) }
         }.padding(24).frame(width: 560).background(AllowQuit()).background(Backdrop())

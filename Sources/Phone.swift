@@ -19,7 +19,7 @@ func looksLikeIPA(_ u: URL) -> Bool { guard let h = try? FileHandle(forReadingFr
 
 // ---- the keys file: is it one, and how new? Only names and how many are looked at; values are never kept, shown or written anywhere. ----
 enum KeysVerdict: Equatable { case good(newest: Int), incomplete, notKeys
-    var text: String { switch self { case let .good(n): return "This looks right. Its newest key is number \(n). If a newer game can't be unlocked, dump your keys again after updating your Switch."; case .incomplete: return "Some keys are missing from this file. Dump it again from your Switch."; case .notKeys: return "That isn't a keys file." } }
+    var text: String { switch self { case let .good(n): return "Looks good. Its newest key is number \(n). If a newer game won't unlock, update your Switch and dump your keys again."; case .incomplete: return "Some keys are missing from this file. Dump it again from your Switch."; case .notKeys: return "That isn't a keys file." } }
     var usable: Bool { if case .good = self { return true }; return false } }
 func readKeys(_ path: String) -> KeysVerdict {
     guard let n = (try? URL(fileURLWithPath: path).resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])), n.isRegularFile == true, (n.fileSize ?? 0) < 1_000_000, let s = try? String(contentsOfFile: path, encoding: .utf8) else { return .notKeys }

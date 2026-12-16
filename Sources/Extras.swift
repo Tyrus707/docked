@@ -75,7 +75,7 @@ let issuePage = URL(string: "https://github.com/Tyrus707/docked/issues/new")!
 func friendlyError(_ raw: String) -> String {
     let r = raw.lowercased()
     if r.contains("add a reader") || r.contains("found no shaders") || r.contains("docs/agents") {
-        return "This game isn't supported yet. It keeps its graphics in a form Docked can't convert so far. Nothing on your Mac was changed. Press Report Problem so it can be looked at."
+        return "Docked can't convert this game yet because of how it stores its graphics. Nothing on your Mac was changed. Press Report Problem to let us know."
     }
     return raw
 }
