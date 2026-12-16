@@ -23,7 +23,7 @@ struct CleanUpView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(model.cleaning?.one.map { "Clean Up \($0.name)" } ?? "Clean Up").font(.title2.weight(.semibold))
-            Text("Your games, saves and settings always stay. Open a game and check that it works first.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Your games, saves and settings stay. Check that a game works first.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if model.cleaning?.ready != true { HStack { ProgressView().controlSize(.small); Text("Measuring…").foregroundStyle(.secondary) }.frame(height: 80) }
             else {
                 ScrollView {

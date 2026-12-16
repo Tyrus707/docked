@@ -1234,11 +1234,11 @@ struct ContentView: View {
             VStack(spacing: 8) {
                 DPad().fill(style.accent).frame(width: 46, height: 46).accessibilityHidden(true)
                 Text("Your games, all on one shelf").font(.largeTitle.weight(.semibold)).foregroundStyle(style.text).multilineTextAlignment(.center)
-                Text("Drop games anywhere in this window. From NES to Switch, they all live here.").foregroundStyle(style.soft).multilineTextAlignment(.center)
+                Text("Drop games anywhere in this window.").foregroundStyle(style.soft).multilineTextAlignment(.center)
             }
             HStack(alignment: .top, spacing: 14) {
-                card("gamecontroller", "Add games", "Game files from this Mac or a drive. Docked figures out the console, finds the cover and gets it ready.", "Add Games…", primary: true) { model.pickGame() }
-                card("magnifyingglass", "Bring in games you have", "Docked checks OpenEmu, RetroArch, Ryujinx, ROMs folders and your drives, then shows you what it found.", "Find Games…") { model.findGames() }
+                card("gamecontroller", "Add games", "Game files from this Mac or a drive.", "Add Games…", primary: true) { model.pickGame() }
+                card("magnifyingglass", "Bring in games you have", "From OpenEmu, RetroArch, Ryujinx, ROMs folders and your drives.", "Find Games…") { model.findGames() }
             }.fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 10) {
                 Text("Plays games from \(consoleCount) consoles").font(.caption.weight(.semibold)).foregroundStyle(style.soft)
@@ -1254,7 +1254,7 @@ struct ContentView: View {
                 Divider()
                 HStack(spacing: 12) {
                     Image(systemName: "wand.and.stars").foregroundStyle(style.accent).accessibilityHidden(true)
-                    Text("Have Switch games you own? Docked can turn them into real Mac apps. It sets that up the first time you add one.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
+                    Text("Have Switch games you own? Docked can turn them into real Mac apps.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Button("How It Works") { model.showHelp = true }.buttonStyle(.plain).font(.callout.weight(.medium)).foregroundStyle(style.accent)
                 }
@@ -1414,7 +1414,7 @@ struct SetupView: View {
                     Button(keysFound ? "Change…" : "Choose…") { _ = model.pickKeys() }
                 }.padding(12).background(style.tile, in: RoundedRectangle(cornerRadius: 10))
             }
-            if first != nil { Label("Your game is saved here. Once everything's ready, Docked picks up where you left off. You can close this and keep playing.", systemImage: "clock").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if first != nil { Label("Your game is saved here. Docked picks up where you left off once everything's ready.", systemImage: "clock").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 if model.checking { ProgressView().controlSize(.small) }
                 if first != nil { Button("What's Needed and Why") { model.leaveSetup { model.showHelp = true } }.buttonStyle(.plain).foregroundStyle(style.accent) }

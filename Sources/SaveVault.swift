@@ -13,7 +13,7 @@ struct SaveVaultView: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Save Vault").font(.title2.weight(.semibold))
-                Text("Dated copies of \(game.name)'s progress, kept on this Mac. Nothing is sent anywhere.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text("Dated copies of \(game.name)'s progress, kept on this Mac.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack(spacing: 8) {
                 Image(systemName: data.hasSave ? "checkmark.circle.fill" : "circle").foregroundStyle(data.hasSave ? style.ok : Color.secondary).accessibilityHidden(true)

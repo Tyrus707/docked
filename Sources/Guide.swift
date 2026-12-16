@@ -43,7 +43,7 @@ struct GuideView: View {
     }
     @ViewBuilder var tools: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Converting uses Apple's free developer tools. Docked checks each step and moves on by itself.").foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
+            Text("Converting uses Apple's free developer tools.").foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
             SetupChecklist()
         }
     }
@@ -51,17 +51,17 @@ struct GuideView: View {
     var keysOK: Bool { found.map { readKeys($0).usable } ?? false }
     @ViewBuilder var keys: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Games in .nsp, .xci, .nsz and .xcz files are locked. Docked unlocks them with the prod.keys file from your own Switch. .nup files and game folders don't need it.").foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
+            Text("Docked needs the prod.keys file from your own Switch to unlock .nsp, .xci, .nsz and .xcz games.").foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
             dropBox(found == nil ? "Drop your prod.keys file here" : (found! as NSString).lastPathComponent, found == nil ? "key" : "key.fill") { u in model.offerKeys(u) } choose: { if model.pickKeys() { model.objectWillChange.send() } }
             if let f = found { let v = readKeys(f); Label(v.text, systemImage: v.usable ? "checkmark.circle.fill" : "exclamationmark.triangle").font(.callout).foregroundStyle(v.usable ? style.ok : style.warn).fixedSize(horizontal: false, vertical: true) }
-            Text("It stays where it is. Docked remembers its place and never copies or sends it.").font(.caption).foregroundStyle(style.soft)
+            Text("Docked never copies or sends it.").font(.caption).foregroundStyle(style.soft)
         }
     }
     @ViewBuilder var games: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(cannotConvert() == nil ? "Drop a Switch game with its update and DLC, or games for other consoles." : "Drop games for other consoles. They play in RetroArch.").foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
             dropBox("Drop games here", "gamecontroller") { u in finish(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.add([u]) } } choose: { finish(); DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { model.pickGame() } }
-            if !RetroArch.installed { Text("Other consoles play in RetroArch, which is free. Docked downloads it for you the first time you add one of their games.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true) }
+            if !RetroArch.installed { Text("Other consoles play in RetroArch, which Docked downloads for you.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true) }
             if cannotConvert() == nil, !model.ready { Label("Your Mac isn't ready to convert yet. The setup guide in Settings picks up where you left off.", systemImage: "info.circle").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true) }
         }
     }

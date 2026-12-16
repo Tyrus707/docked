@@ -30,7 +30,7 @@ extension Model {
             if convert() { queued += 1 } else { not.append("\(g.name): \(reviewNote ?? "it couldn't be added")") }
         }
         review = Review(parts: []); reviewNote = nil; target = wasTarget; reviewFriends = wasFriends; health = nil
-        if queued > 0 { tell(queued == 1 ? "1 game will be rebuilt. It stays playable until the new one is ready." : "\(queued) games will be rebuilt, one at a time. Each stays playable until its new one is ready.") }
+        if queued > 0 { tell(queued == 1 ? "1 game will be rebuilt. You can still play it meanwhile." : "\(queued) games will be rebuilt, one at a time. You can still play them meanwhile.") }
         if !not.isEmpty { message = "These weren't rebuilt: " + not.prefix(4).joined(separator: "; ") }
     }
 }
@@ -70,7 +70,7 @@ struct HealthView: View {
                 }
             }
             HStack {
-                Text("A rebuild converts the game again from its kept files. Saves and play time stay.").font(.caption).foregroundStyle(.secondary)
+                Text("Saves and play time stay.").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Close") { model.health = nil }.keyboardShortcut(.cancelAction)
                 if fixable.count > 1 { Button("Rebuild All \(fixable.count)") { model.rebuild(fixable) }.keyboardShortcut(.defaultAction) }
