@@ -58,7 +58,7 @@ struct HealthView: View {
                                         Text(h.name).foregroundStyle(style.text)
                                         ForEach(h.problems + h.better + h.reports, id: \.self) { Text($0).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                                         if h.good { Text(h.engine == nil ? "Plays as it should." : "Plays as it should, made with the engine in use.").font(.caption).foregroundStyle(.secondary) }
-                                        if !h.good && !h.canRebuild { Text(h.kept ? "You chose Keep This Build, so it isn't rebuilt." : "Docked doesn't have its original files. Add them with Add Update or DLC to rebuild it.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+                                        if !h.good && !h.canRebuild { Text(h.kept ? "You chose Keep This Build, so it isn't rebuilt." : "Docked doesn't have its original files. Use Add Update or DLC to add them and rebuild.").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
                                     }
                                     Spacer()
                                     if h.fixable { Button("Rebuild") { model.rebuild([h]) }.controlSize(.small) }

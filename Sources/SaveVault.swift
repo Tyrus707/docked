@@ -29,7 +29,7 @@ struct SaveVaultView: View {
             }
             Divider()
             if backups.isEmpty {
-                Label("No saved copies yet. Docked makes one before converting, offloading or moving this game to the Trash, and keeps the newest 3.", systemImage: "clock")
+                Label("No copies yet. Docked makes one before converting, offloading or trashing this game, and keeps the newest 3.", systemImage: "clock")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             } else {
                 ScrollView {
@@ -49,7 +49,7 @@ struct SaveVaultView: View {
                     }
                 }.frame(maxHeight: 280)
             }
-            Text("Using a copy keeps the save you have now as another dated copy first.").font(.caption).foregroundStyle(.secondary)
+            Text("Using a copy saves your current progress as another copy first.").font(.caption).foregroundStyle(.secondary)
             HStack {
                 Button("Show Saves in Finder") { model.reveal(data.hasSave ? data.save : data.backups) }
                 Spacer()

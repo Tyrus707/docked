@@ -38,7 +38,7 @@ struct SettingsSheet: View {
             }.frame(maxWidth: .infinity, alignment: .leading)
             Divider()
             line("Show games as", "") { Picker("Show games as", selection: $model.look) { Text("Covers").tag(Look.covers); Text("Icons").tag(Look.icons) }.pickerStyle(.segmented).labelsHidden().fixedSize() }
-            flip("Open filling the screen", "A window as big as the screen, without a separate Space. From the next time Docked opens.", $model.fullScreen)
+            flip("Open filling the screen", "Fills the screen without a separate Space. Starts next time Docked opens.", $model.fullScreen)
             flip("Play other consoles full screen", "Retro games fill the whole screen. Off: a window as big as the screen. Press F in a game to switch.", .init(get: { RetroArch.fullScreen }, set: { RetroArch.fullScreen = $0; model.objectWillChange.send() }))
             flip("Show games in Spotlight", "Type a game's name in Spotlight to play it. Each game's ••• menu also has a link for Shortcuts.", $model.spotlight)
             flip("Step aside while playing", "Docked hides when a game starts and comes back when it closes.", $model.hideWhilePlaying)
@@ -57,7 +57,7 @@ struct SettingsSheet: View {
     @ViewBuilder var converting: some View {
         VStack(spacing: 14) {
             line("Keys file", findKeys(model.keys).map { ($0 as NSString).lastPathComponent } ?? "Not chosen. Needed for .nsp, .xci, .nsz and .xcz games.") { Button(findKeys(model.keys) == nil ? "Choose…" : "Change…") { _ = model.pickKeys() } }
-            if model.organized { line("New games go to", "Their console's folder in your library. To pick your own folder, turn off Keep the library organized in Library.") { Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([model.consoleFolder("switch")]) } } }
+            if model.organized { line("New games go to", "Each game goes in its console's folder. To pick your own, turn off Keep the library organized in Library.") { Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([model.consoleFolder("switch")]) } } }
             else { line("New games go to", model.destination.path.replacingOccurrences(of: NSHomeDirectory(), with: "~")) { Button("Change…") { if let u = model.pickFolder(model.destination) { model.destination = u } } } }
             flip("Find details when a game is done", "Year, genre and scores for each new game.", .init(get: { model.lookUp == true && model.metaConverted ?? true }, set: { model.metaConverted = $0; if $0, model.lookUp != true { model.lookUp = true } }))
             line("When a game is done", "You can change this for each game.") { Picker("When a game is done", selection: $model.after) { ForEach(After.allCases, id: \.self) { Text($0.label).tag($0) } }.labelsHidden().fixedSize() }
@@ -65,7 +65,7 @@ struct SettingsSheet: View {
             line("Conversion speed", model.speed.note + " The finished game is the same. Applies to games added after this.") { Picker("Conversion speed", selection: $model.speed) { ForEach(Speed.allCases, id: \.self) { Text($0.label).tag($0) } }.labelsHidden().fixedSize() }
             line("Convert", model.convertWhen.note) { Picker("Convert", selection: $model.convertWhen) { ForEach(ConvertWhen.allCases, id: \.self) { Text($0.label).tag($0) } }.labelsHidden().fixedSize() }
             if !phoneGames.isEmpty { line("Games for iPhone and iPad", phoneGames.map(\.name).joined(separator: ", ")) { Button("Open Steps…") { model.leaveSettings { model.showXcode = true } } } }
-            line("Cloud saves", model.cloudSaves.isEmpty ? "Off. Choose a folder in iCloud Drive to carry your Switch saves between Macs and an iPhone or iPad." : "Every converted game syncs its save through \((model.cloudSaves as NSString).lastPathComponent). It starts with the newer save.") {
+            line("Cloud saves", model.cloudSaves.isEmpty ? "Off. Choose a folder in iCloud Drive to carry your Switch saves between Macs and an iPhone or iPad." : "Every converted game syncs its save through \((model.cloudSaves as NSString).lastPathComponent). The newer save wins.") {
                 if !model.cloudSaves.isEmpty { Button("Turn Off") { model.cloudSaves = "" } }
                 Button(model.cloudSaves.isEmpty ? "Choose Folder…" : "Change…") { model.pickCloudSaves() }
             }
@@ -155,7 +155,7 @@ struct SwitchDefaults: View {
     var body: some View {
         let _ = tick
         VStack(alignment: .leading, spacing: 14) {
-            Text("Your settings for every Switch game. A game follows them unless you change that setting in its own Game Settings, which always wins.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Your settings for every Switch game. A game's own Game Settings always win.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let list {
                 if list.isEmpty { Text("Convert a Switch game first. Its settings show up here.").font(.callout).foregroundStyle(.secondary) }
                 ForEach(list.reduce(into: [String]()) { if !$0.contains($1.section) { $0.append($1.section) } }, id: \.self) { sec in
@@ -168,7 +168,7 @@ struct SwitchDefaults: View {
                 HStack {
                     if list.contains(where: { !$0.basic }) { Button(more ? "Fewer Settings" : "Advanced Settings") { more.toggle() } }
                     Spacer()
-                    Button("Reset to Tested Defaults") { GameDefaults.all = [:]; tick += 1 }.disabled(GameDefaults.all.isEmpty).help("Every game goes back to the settings it was tested with, apart from the ones you chose for a game.")
+                    Button("Reset to Tested Defaults") { GameDefaults.all = [:]; tick += 1 }.disabled(GameDefaults.all.isEmpty).help("Every game goes back to the settings it was tested with, except ones you set for a single game.")
                 }
             } else { ProgressView().controlSize(.small) }
         }
@@ -218,7 +218,7 @@ struct RetroSettings: View {
                     else { SecureField("Web API key", text: $key).frame(width: 150); Button("Save") { Cheevos.setWebKey(key); key = ""; CheevoStore.shared.recheck(); model.refreshCheevos(force: true) }.disabled(key.isEmpty) }
                 }
             } else {
-                line("RetroAchievements", "Earn achievements in retro games with a free retroachievements.org account. Docked keeps only a sign-in token, in a private file on this Mac.") { Button("Create Account…") { NSWorkspace.shared.open(URL(string: "https://retroachievements.org/createaccount")!) } }
+                line("RetroAchievements", "Earn achievements in retro games with a free retroachievements.org account. Docked only keeps a sign-in token, stored privately on this Mac.") { Button("Create Account…") { NSWorkspace.shared.open(URL(string: "https://retroachievements.org/createaccount")!) } }
                 HStack(spacing: 8) {
                     TextField("User name", text: $user); SecureField("Password", text: $password); SecureField("Web API key (optional)", text: $key)
                     if busy { ProgressView().controlSize(.small) }
@@ -237,7 +237,7 @@ struct RetroSettings: View {
                 }.padding(.trailing, 6)
             }.frame(height: 130)
             Divider()
-            line("Controllers", pads ? "Most controllers work as soon as they're plugged in." : "Docked downloads controller profiles with your first retro game, so most controllers work without setup.") {
+            line("Controllers", pads ? "Most controllers work as soon as they're plugged in." : "Docked downloads controller profiles with your first retro game, so most controllers just work.") {
                 if !pads { Button("Download Now") { busy = true; DispatchQueue.global(qos: .userInitiated).async { let ok = (try? Pads.install()) != nil; DispatchQueue.main.async { busy = false; pads = Pads.installed; if !ok { note = "The controller profiles couldn't be downloaded. Check your connection." } } } }.disabled(busy) }
             }
         }
@@ -264,19 +264,19 @@ struct FriendsSettings: View {
     func line<C: View>(_ t: String, _ d: String, @ViewBuilder _ c: () -> C) -> some View { settingsRow(t, d, c) }
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            line("Play with friends online", ready ? "Ready. To add a friend, open a game's Friends screen (Friends menu, or click both sticks) and swap codes." : "Play a game's local multiplayer with friends over the internet. Add the friends pass a friend sent you. AirDrop and Messages save it to Downloads.") {
+            line("Play with friends online", ready ? "Ready. To add a friend, open a game's Friends screen (Friends menu, or click both sticks) and swap codes." : "Play local multiplayer games with friends over the internet. Add the friends pass a friend sent you (AirDrop and Messages save it to Downloads).") {
                 Button(ready ? "Replace Pass…" : "Add Friends Pass…") { pick() }
                 if ready, let u = share { ShareLink("Send to a Friend…", item: u) }
             }
             if let note { Text(note).font(.caption).foregroundStyle(.red) }
-            line("Older games", "Games converted before online play need converting again. Your save stays, but it takes a while.") {
+            line("Older games", "Games converted before online play need to be converted again. Your save stays, but it takes a while.") {
                 Button("Add Multiplayer to Game…") { choosing = true }
             }
             line("Pause AirDrop on Wi-Fi", "Steadier Wi-Fi during friends games. Asks for your password each time.") {
                 Picker("Pause AirDrop on Wi-Fi", selection: $airDrop) { Text("Ask").tag(""); Text("Always").tag("pause"); Text("Never").tag("leave") }.labelsHidden().fixedSize()
                     .onChange(of: airDrop) { v in if v.isEmpty { UserDefaults.standard.removeObject(forKey: "friends.airDrop") } else { UserDefaults.standard.set(v, forKey: "friends.airDrop") } }
             }
-            Text("To play, turn on Play with friends in a game's Game Settings, then choose local wireless play in the game. A wired connection plays best. Friends can see your internet address, as in any online game. No pass yet? Someone in your group has to [host one first](https://github.com/Tyrus707/docked/blob/main/Friends/README.md).").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("To play, turn on Play with friends in a game's Game Settings, then pick local wireless play in the game. Wired internet works best. Like any online game, friends can see your internet address. No pass yet? Someone in your group has to [host one first](https://github.com/Tyrus707/docked/blob/main/Friends/README.md).").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }.onAppear { Friends.adoptOlder(); ready = Friends.ready; share = Friends.shareable() }
         .sheet(isPresented: $choosing) { FriendsGamePicker() }
     }
@@ -296,7 +296,7 @@ struct FriendsGamePicker: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add Multiplayer to Game").font(.title2.weight(.semibold))
-            Text("Choose a Switch game converted before multiplayer. Docked converts it again, then turns on Play with friends. Its save stays. If Docked can't find the originals, check the Trash before emptying it, or add the game file again; links in Docked's Inputs folder need the original file.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Choose a Switch game converted before multiplayer. Docked converts it again with Play with friends on, and keeps its save. If Docked can't find the original files, check the Trash or add the game file again.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 if games.isEmpty {
                     Text("Every converted game here already has multiplayer. Turn on Play with friends in a game's Game Settings.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true).padding(.vertical, 12)

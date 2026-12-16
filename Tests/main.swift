@@ -57,7 +57,7 @@ check(b.stage == "Done" && b.title == "Real Name" && b.log.contains("hi") && b.e
 check(b.tested == false, "untested flagged")
 b = drive(#"echo '{"ev":"say","msg":"[RED] prod.keys is wrong"}'; exit 1"#); check(b.error == "prod.keys is wrong" && b.stage == "Failed", "engine error shown")
 b = drive(#"echo '{"ev":"say","msg":"[RED] the shader split found no shaders in main or the RomFS: the game keeps them in a form shader_split.py does not read; locate them (docs/agents) and add a reader"}'; exit 1"#)
-check(b.error?.hasPrefix("This game isn't supported yet") == true && b.report.contains("shader_split.py"), "unsupported game told plainly, engine line kept in report")
+check(b.error?.hasPrefix("Docked can't convert this game yet") == true && b.report.contains("shader_split.py"), "unsupported game told plainly, engine line kept in report")
 b = drive("echo boom >&2; exit 1"); check(b.error?.contains("boom") == true, "crash text shown")
 b = drive("trap 'exit 143' TERM; while :; do sleep 0.1; done", cancelAfter: 0.5); check(b.stage == "Stopped" && b.error == nil, "cancel")
 b = drive("", exe: "/nonexistent"); check(b.error != nil && !b.running, "missing engine")
@@ -845,9 +845,9 @@ do {
 }
 
 // convert when
-check(convertWait(.now, onPower: false, lowPower: true, hour: 12, idle: 0) == nil && convertWait(.plugged, onPower: false, lowPower: false, hour: 2, idle: 9999) == "Waiting for the power adapter" && convertWait(.plugged, onPower: true, lowPower: true, hour: 2, idle: 0) != nil && convertWait(.plugged, onPower: true, lowPower: false, hour: 12, idle: 0) == nil, "plugged in")
+check(convertWait(.now, onPower: false, lowPower: true, hour: 12, idle: 0) == nil && convertWait(.plugged, onPower: false, lowPower: false, hour: 2, idle: 9999) == "Waiting to be plugged in" && convertWait(.plugged, onPower: true, lowPower: true, hour: 2, idle: 0) != nil && convertWait(.plugged, onPower: true, lowPower: false, hour: 12, idle: 0) == nil, "plugged in")
 check(convertWait(.overnight, onPower: true, lowPower: false, hour: 15, idle: 60) == "Waiting for tonight" && convertWait(.overnight, onPower: true, lowPower: false, hour: 23, idle: 0) == nil && convertWait(.overnight, onPower: true, lowPower: false, hour: 6, idle: 0) == nil && convertWait(.overnight, onPower: true, lowPower: false, hour: 15, idle: 1200) == nil, "overnight, or while nobody is using the Mac")
-check(convertWait(.plugged, onPower: true, lowPower: true, hour: 2, idle: 0) == "Waiting for Low Power Mode to turn off" && convertWait(.plugged, onPower: false, lowPower: true, hour: 2, idle: 0) == "Waiting for the power adapter and Low Power Mode to turn off", "Low Power Mode says why it waits")
+check(convertWait(.plugged, onPower: true, lowPower: true, hour: 2, idle: 0) == "Waiting for Low Power Mode to turn off" && convertWait(.plugged, onPower: false, lowPower: true, hour: 2, idle: 0) == "Waiting to be plugged in, with Low Power Mode off", "Low Power Mode says why it waits")
 var scans = ScanToken(); let olderScan = scans.start(), latestScan = scans.start()
 check(!scans.current(olderScan) && scans.current(latestScan), "a late disk or health look can't overwrite a newer one")
 

@@ -259,7 +259,7 @@ struct CheevoSetup: View {
                 Text("Earn achievements as you play, with a free RetroAchievements account.").font(.callout).foregroundStyle(style.text).multilineTextAlignment(roomy ? .center : .leading).fixedSize(horizontal: false, vertical: true)
                 Button("Sign In…") { SettingsSheet.start = .retro; model.openSettings(); DispatchQueue.main.asyncAfter(deadline: .now() + 1) { SettingsSheet.start = .general } }.controlSize(roomy ? .large : .small)
             } else {
-                Text("One step left: add your Web API key so Docked can show what you've unlocked.").font(.callout).foregroundStyle(style.text).multilineTextAlignment(roomy ? .center : .leading).fixedSize(horizontal: false, vertical: true)
+                Text("One more step: add your Web API key so Docked can show what you've unlocked.").font(.callout).foregroundStyle(style.text).multilineTextAlignment(roomy ? .center : .leading).fixedSize(horizontal: false, vertical: true)
                 Text("It's under Keys on your RetroAchievements settings page.").font(.caption).foregroundStyle(style.soft).multilineTextAlignment(roomy ? .center : .leading)
                 HStack(spacing: 6) {
                     SecureField("Web API key", text: $key).textFieldStyle(.roundedBorder).frame(maxWidth: roomy ? 240 : .infinity).onSubmit(save)

@@ -13,7 +13,7 @@ struct GameSettingsView: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 3) {
                 Text("\(game.name) Settings").font(.title2.weight(.semibold)).foregroundStyle(style.text)
-                Text("The same settings the game shows when you hold Option as it opens. Changes here are for this game only and are saved for its next start. Settings > Switch sets them for every game.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
+                Text("The same settings you see when you hold Option as the game opens. Changes here apply to this game only. Settings > Switch sets them for every game.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
             }
             if model.isRunning(game) { Label("\(game.name) is running. Changes apply the next time it starts.", systemImage: "info.circle").font(.callout).foregroundStyle(style.accent) }
             ScrollView {
@@ -21,7 +21,7 @@ struct GameSettingsView: View {
                     if !Friends.supported(game.url) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text("Play with friends isn't in this game").font(.callout.weight(.semibold)).foregroundStyle(style.text)
-                            Text("This game was converted before multiplayer. Docked can add it by converting it again from the original files; your save stays.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
+                            Text("This game was converted before multiplayer. Docked can add it by converting again from the original files. Your save stays.").font(.callout).foregroundStyle(style.soft).fixedSize(horizontal: false, vertical: true)
                             Button("Add Multiplayer…") { model.leaveGameSettings { model.reconvertForFriends(game) } }.tint(style.button)
                         }.padding(12).background(style.tile, in: RoundedRectangle(cornerRadius: 8))
                     }

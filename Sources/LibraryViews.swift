@@ -24,7 +24,7 @@ struct ImportView: View {
         let n = st.chosen.count
         VStack(alignment: .leading, spacing: 14) {
             Text("Find Games on This Mac").font(.title2.weight(.semibold))
-            Text("Docked looked in Applications, its own folder, OpenEmu, RetroArch, Ryujinx and folders called ROMs or Games. Games on a drive or anywhere else: Look in Another Folder.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Docked checked Applications, its own folder, OpenEmu, RetroArch, Ryujinx and folders called ROMs or Games. For games anywhere else, use Look in Another Folder.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if st.found.isEmpty {
                 VStack(spacing: 8) {
                     if st.looking { ProgressView().controlSize(.small); Text("Looking…").foregroundStyle(.secondary) }
@@ -104,7 +104,7 @@ struct TidyView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Organize Library").font(.title2.weight(.semibold))
-            Text("Each game goes in its console's folder in \(short(model.libraryFolder)), named after the game. Saves follow their game. Games you keep outside Docked's folders, such as another emulator's, stay where they are.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("Each game goes in its console's folder in \(short(model.libraryFolder)), named after the game. Saves go with it. Games outside Docked's folders, like another emulator's, stay put.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if list.isEmpty {
                 VStack(spacing: 8) { Image(systemName: "checkmark.circle").font(.title).foregroundStyle(style.accent).accessibilityHidden(true); Text("Your library is already organized.").foregroundStyle(.secondary) }.frame(maxWidth: .infinity).frame(height: 120)
             } else {
@@ -140,10 +140,10 @@ extension SettingsSheet {
             line("Games from other folders", model.addMode?.detail ?? "Docked asks each time.") { Picker("Games from other folders", selection: $model.addMode) { Text("Ask Each Time").tag(AddMode?.none); Divider(); ForEach(AddMode.allCases, id: \.self) { Text($0.label).tag(AddMode?.some($0)) } }.labelsHidden().fixedSize() }
             line("Organize", "Puts games in Docked's folders where they belong, after showing you the list.") { Button("Organize…") { model.planTidy() }.disabled(!model.organized) }
             line("Find games", "Converted games, OpenEmu, RetroArch, Ryujinx, and any folder or drive.") { Button("Find…") { model.findGames() } }
-            line("Offloaded games", (model.offloadFolder.map { short($0) + (drive(of: $0.path).map { $0.connected ? ", on \($0.name)" : ". \($0.name) isn't connected." } ?? "") } ?? "Choose Offload on a game to free space. It goes to iCloud Drive, a cloud folder or a drive, and its tile and saves stay.") + (model.offloadedCount > 0 ? " \(model.offloadedCount) offloaded now." : "")) { if let f = model.offloadFolder { Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([f]) } }; Button(model.offloadFolder == nil ? "Choose…" : "Change…") { model.pickOffloadFolder() } }
+            line("Offloaded games", (model.offloadFolder.map { short($0) + (drive(of: $0.path).map { $0.connected ? ", on \($0.name)" : ". \($0.name) isn't connected." } ?? "") } ?? "Choose Offload on a game to free space. It moves to iCloud Drive, a cloud folder or a drive, and its tile and saves stay.") + (model.offloadedCount > 0 ? " \(model.offloadedCount) offloaded now." : "")) { if let f = model.offloadFolder { Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([f]) } }; Button(model.offloadFolder == nil ? "Choose…" : "Change…") { model.pickOffloadFolder() } }
             ArtworkRow()
             VStack(alignment: .leading, spacing: 6) {
-                line("Watched folders", "New games in these are added on their own and stay where they are. A drive's games come back when it's connected.") { Button("Add Folder…") { model.addWatched() } }
+                line("Watched folders", "New games in these folders are added on their own and stay where they are. A drive's games come back when you plug it in.") { Button("Add Folder…") { model.addWatched() } }
                 ForEach(model.watched, id: \.self) { w in
                     HStack(spacing: 8) {
                         Image(systemName: drive(of: w) != nil ? "externaldrive" : "folder").foregroundStyle(.secondary).frame(width: 18).accessibilityHidden(true)

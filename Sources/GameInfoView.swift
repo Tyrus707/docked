@@ -71,7 +71,7 @@ extension Model {
                 DispatchQueue.main.async {
                     guard self.endMeta(id, job) else { return }
                     if let m, MetaLookup.acceptsAutomatic(m, explicit: explicit) { self.library.edit(id) { e in if MetaLookup.automaticMayOverwrite(e.meta, explicit: explicit) { e.meta = m } } }
-                    else if explicit { self.message = "Docked couldn't find an automatic match for \(name) right now. Your chosen match is kept." }
+                    else if explicit { self.message = "Docked couldn't find a match for \(name) right now. Your chosen match is kept." }
                 }
             }
         }
@@ -220,7 +220,7 @@ struct MetaPicker: View {
                     if searching { ProgressView().controlSize(.small).padding(.top, 30) }
                 }
             }.frame(height: 270)
-            Text("Wikidata sees the name you search for and, when a match is read, its item ID; Wikipedia sees the article title for reader counts. No game files are sent.").font(.caption).foregroundStyle(.secondary)
+            Text("Wikidata sees the name you search for and the matched item's ID. Wikipedia sees the article title, for reader counts. No game files are sent.").font(.caption).foregroundStyle(.secondary)
             HStack {
                 if chosen { Button("Use Automatic Match") { model.useAutomaticMeta(game); dismiss() } }
                 Spacer()

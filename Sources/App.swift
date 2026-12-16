@@ -15,7 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let b = Self.builder, b.running else { return .terminateNow }
         let a = NSAlert()
         a.messageText = "Stop converting \(b.title)?"
-        a.informativeText = Self.waiting() > 0 ? "Finished steps are kept. This game and the \(Self.waiting()) waiting stay in the queue, ready to continue next time." : "Finished steps are kept, and the game stays in the queue, ready to continue next time."
+        a.informativeText = Self.waiting() > 0 ? "Progress is saved. This game and the \(Self.waiting()) waiting will continue next time." : "Progress is saved. The game will continue next time."
         a.addButton(withTitle: "Keep Converting"); a.addButton(withTitle: "Stop and Quit")
         if a.runModal() == .alertFirstButtonReturn { return .terminateCancel }
         b.onFinish = { s.reply(toApplicationShouldTerminate: true) }
@@ -128,7 +128,7 @@ final class Model: ObservableObject {
                 let ask = found.compactMap { f -> (URL, [String])? in if case let .choose(c) = f.kind { return (f.url, c) }; return nil }
                 if !ready.isEmpty { self.bringIn(ready) }
                 if !ask.isEmpty { self.asking = (ask.map(\.0), consoles.filter { c in ask.contains { $0.1.contains(c.id) } }) }
-                else if ready.isEmpty { self.message = "Docked doesn't recognise that. It reads Switch games, games Docked converted, and game files for the consoles listed under Consoles in Settings." }
+                else if ready.isEmpty { self.message = "Docked can't open that. It reads Switch games, games Docked converted, and games for the consoles listed under Consoles in Settings." }
             }
         }
     }
@@ -249,7 +249,7 @@ final class Model: ObservableObject {
     // Only in front, and never over a game
     func themeUpdate() { theme.play(couch ? couchGame() : chosen, on: themes && NSApp?.isActive != false && runningIDs.isEmpty) }
     func pickTheme(_ g: Game) {
-        let p = NSOpenPanel(); p.allowedContentTypes = [.audio, .mpeg4Audio]; p.message = "Choose music for \(g.name). Docked keeps the first 90 seconds and leaves your file as it is."
+        let p = NSOpenPanel(); p.allowedContentTypes = [.audio, .mpeg4Audio]; p.message = "Choose music for \(g.name). Docked uses the first 90 seconds and doesn't change your file."
         if p.runModal() == .OK, let u = p.url { setTheme(g, u) }
     }
     func setTheme(_ g: Game, _ u: URL) {
@@ -287,7 +287,7 @@ final class Model: ObservableObject {
             if isRunning(g) { ra.activate(); return }
             let was = games.first(where: { isRunning($0) && $0.rom != nil })?.name
             let a = NSAlert(); a.messageText = "Switch games?"
-            a.informativeText = (was.map { "RetroArch is playing \($0). " } ?? "RetroArch is open. ") + "Docked saves a resume point when allowed, closes it safely, then opens \(g.name)."
+            a.informativeText = (was.map { "RetroArch is playing \($0). " } ?? "RetroArch is open. ") + "Docked saves a resume point if it can, closes it safely, then opens \(g.name)."
             a.addButton(withTitle: "Save and Switch"); a.addButton(withTitle: "Cancel")
             guard a.runModal() == .alertFirstButtonReturn else { return }
             switchRetro(ra, to: g, r, from: was); return
@@ -317,16 +317,16 @@ final class Model: ObservableObject {
         guard let r = g.rom else { return }
         let i = Invite.make(game: g.name)
         NSPasteboard.general.clearContents(); NSPasteboard.general.setString(i.link, forType: .string)
-        tell("Invite link copied, with the room's password in it: send it only to the friend you want to join. The room and game names can be seen in libretro's public lobby.")
+        tell("Invite link copied. It includes the room password, so send it only to the friend you want. Room and game names show in libretro's public lobby.")
         playRom(g, r, net: .host(i))
     }
     func joinOnline(_ i: Invite) {
-        guard let g = gameFor(id: nil, name: i.game, in: games.filter { $0.rom != nil && !$0.missing }), let r = g.rom else { message = "To join, add \(i.game) to your library first, the same version as your friend's."; return }
+        guard let g = gameFor(id: nil, name: i.game, in: games.filter { $0.rom != nil && !$0.missing }), let r = g.rom else { message = "To join, add \(i.game) to your library first (the same version as your friend's)."; return }
         guard joining == nil else { return }
         joining = i.room; tell("Looking for your friend's game of \(g.name)…")
         Netplay.find(i) { [weak self] room in
             guard let self else { return }; self.joining = nil
-            guard let room else { self.message = "Your friend's game couldn't be found. Ask them to start it again from Play Online with a Friend, then open the new link."; return }
+            guard let room else { self.message = "Couldn't find your friend's game. Ask them to start it again from Play Online with a Friend, then open the new link."; return }
             self.playRom(g, r, net: .join(i, room))
         }
     }
@@ -582,9 +582,9 @@ final class Model: ObservableObject {
             }
             DispatchQueue.main.async {
                 self.removing = false; if trashed { var s = self.sources; s[id] = nil; self.sources = s }
-                if !safe { self.queue.problems.append(Problem(title: g.name, reason: "Converted, but it still uses its leftovers, so nothing was removed.")) }
+                if !safe { self.queue.problems.append(Problem(title: g.name, reason: "Converted, but it still needs its leftovers, so nothing was removed.")) }
                 else if !failed.isEmpty { self.queue.problems.append(Problem(title: g.name, reason: "Converted, but these could not be removed: " + failed.joined(separator: ", "))) }
-                else if kept { self.queue.problems.append(Problem(title: g.name, reason: "Converted. Its leftovers stay, because Xcode needs them to install it on an iPhone. Clean Up can remove them.")) }
+                else if kept { self.queue.problems.append(Problem(title: g.name, reason: "Converted. Its leftovers stay because Xcode needs them for iPhone. Clean Up can remove them later.")) }
                 self.startNext()
             }
         }
@@ -613,7 +613,7 @@ final class Model: ObservableObject {
         if !deleted.isEmpty {
             for g in deleted { if g.rom != nil { l.removeRom(g.titleID) } else { l.removeApp(g.url.path) } }
             let gone = Set(deleted.map(\.id)); all.removeAll { gone.contains($0.id) }
-            let what = deleted.count == 1 ? "\(deleted[0].name) was deleted, so it has left the library. Add it again and its play time comes back." : "\(deleted.count) games were deleted, so they have left the library. Add one again and its play time comes back."
+            let what = deleted.count == 1 ? "\(deleted[0].name) was deleted, so it left the library. Add it again to get its play time back." : "\(deleted.count) games were deleted, so they left the library. Add one again to get its play time back."
             tell(what); logActivity("Games left the library", detail: what, warn: true)
         }
         games = all
@@ -652,7 +652,7 @@ final class Model: ObservableObject {
             if let j = job, j.phone { finishPhone(j); return }
             // Checked before it is called done, off the main thread: the signature check reads the app
             guard let id = builder.titleID else { if let app = builder.output, buildPlace.path != Paths.games.path { move(app, to: buildPlace) { self.settle(job) } } else { reload(); settle(job) }; return }
-            guard let app = builder.output ?? scanLibrary().first(where: { $0.titleID.uppercased() == id })?.url else { queue.problems.append(Problem(title: job?.title ?? builder.title, reason: "It finished, but there is no game where it should be. Its leftovers were kept.", report: builder.report)); reload(); startNext(); return }
+            guard let app = builder.output ?? scanLibrary().first(where: { $0.titleID.uppercased() == id })?.url else { queue.problems.append(Problem(title: job?.title ?? builder.title, reason: "It finished, but the game isn't where it should be. Its leftovers were kept.", report: builder.report)); reload(); startNext(); return }
             let quick = builder.skipsPipeline, warned = builder.warnings, place = buildPlace; checkingGame = true
             DispatchQueue.global(qos: .userInitiated).async {
                 let c = checkGame(app, titleID: id, quick: quick, warned: warned)
@@ -663,7 +663,7 @@ final class Model: ObservableObject {
                 }
             }
         case "Stopped":
-            if let j = powerStop { powerStop = nil; queue.current = nil; queue.waiting.insert(j, at: 0); tell("Converting \(j.title) paused because the Mac is on battery or in Low Power Mode. It carries on from where it stopped when the Mac is plugged in and Low Power Mode is off."); reload(); startNext() }
+            if let j = powerStop { powerStop = nil; queue.current = nil; queue.waiting.insert(j, at: 0); tell("Converting \(j.title) paused because the Mac is on battery or in Low Power Mode. It continues when you plug in and Low Power Mode is off."); reload(); startNext() }
             else { queue.stopped(); reload() }
         default:
             let (t, b) = Notify.text(done: nil, failed: job?.title ?? builder.title, left: queue.waiting.count, problems: 0); Notify.say(t, b)
@@ -849,7 +849,7 @@ final class Model: ObservableObject {
     func addTo(_ g: Game) {
         guard ready else { showSetup = true; return }
         review = Review(parts: []); review.add(keptFiles(g.titleID))
-        reviewNote = review.parts.isEmpty ? "Docked doesn't have \(g.name)'s original files. Add them again, together with the update or DLC." : nil
+        reviewNote = review.parts.isEmpty ? "Docked doesn't have \(g.name)'s original files. Add them again with the update or DLC." : nil
         reviewFriends = false; setReviewPlace(); showReview = true
     }
 
@@ -866,7 +866,7 @@ final class Model: ObservableObject {
     // Adds the game on the review screen to the queue. It starts at once when nothing else is converting.
     func convert() -> Bool {
         guard review.blocker == nil else { return false }
-        if let g = existing, library.entry(g.titleID).kept { reviewNote = "You chose to keep this build of \(g.name). Turn off Keep This Build in its ••• menu to convert it again."; return false }
+        if let g = existing, library.entry(g.titleID).kept { reviewNote = "You chose to keep this build of \(g.name). To convert it again, turn off Keep This Build in its ••• menu."; return false }
         if let e = placeProblem(reviewPlace), reviewPlace.path != Paths.games.path { reviewNote = e.localizedDescription; return false }
         do {
             let parts = review.parts.map(\.url), dir = (try? parts.first?.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
@@ -933,7 +933,7 @@ final class Model: ObservableObject {
     }
     var waits: Bool { builder.running || moving != nil || removing || !queue.waiting.isEmpty }
     func queueTime(_ now: Double) -> Double { now + queue.waiting.reduce(0) { $0 + builder.whole(quick: $1.quick, phone: $1.phone, xcode: $1.xcode) } }
-    func copyReport(_ t: String) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(t, forType: .string); tell("Report copied, with your name, folders and keys taken out. Read it before you post it.") }
+    func copyReport(_ t: String) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(t, forType: .string); tell("Report copied, with your name, folders and keys removed. Read it before you post it.") }
     func reportProblem(_ t: String) { copyReport(t); NSWorkspace.shared.open(issuePage); tell("Report copied. Paste it into the page that opened, read it, then post it.") }
     // ---- moving with a controller or the arrow keys ----
     @Published var cursor: Cursor?
@@ -1026,7 +1026,7 @@ final class Model: ObservableObject {
     var engineFree: Bool { !builder.running && queue.current == nil && moving == nil && !removing && !installing && !updating && !checkingGame }
     func lookForEngine(quiet: Bool = false) {
         guard !checkingEngine, !engineBusy else { return }
-        guard Paths.unpacked else { if !quiet { tell("Install the conversion tools first. A newer engine can come after that.", good: false) }; return }
+        guard Paths.unpacked else { if !quiet { tell("Install the conversion tools first, then you can get a newer engine.", good: false) }; return }
         checkingEngine = true
         Engine.check { a, m, s in
             self.checkingEngine = false
@@ -1113,7 +1113,7 @@ final class Model: ObservableObject {
             switch a {
             case .newest: self.tell("You have the newest Docked (\(appVersion)).")
             case .unknown: self.tell("Docked could not check for updates. Try again later.", good: false)
-            case let .available(v): let n = NSAlert(); n.messageText = "Docked \(v) is available"; n.informativeText = "You have \(appVersion). Docked checks the update is genuine, replaces itself with the new version, and reopens. Your games, saves and settings stay."; n.addButton(withTitle: "Update and Reopen"); n.addButton(withTitle: "Not Now"); if n.runModal() == .alertFirstButtonReturn { self.update = v; self.installUpdate(v) }
+            case let .available(v): let n = NSAlert(); n.messageText = "Docked \(v) is available"; n.informativeText = "You have \(appVersion). Docked checks the update is genuine, installs it and reopens. Your games, saves and settings stay."; n.addButton(withTitle: "Update and Reopen"); n.addButton(withTitle: "Not Now"); if n.runModal() == .alertFirstButtonReturn { self.update = v; self.installUpdate(v) }
             }
         }
     }
@@ -1136,7 +1136,7 @@ final class Model: ObservableObject {
             case "leave": break
             default:
                 let a = NSAlert(); a.messageText = "Pause AirDrop while you play?"
-                a.informativeText = "AirDrop and Handoff make Wi-Fi step away many times a second, which shows up as lag. Docked can pause them until the game closes. You'll be asked for your password. Ethernet avoids this entirely."
+                a.informativeText = "AirDrop and Handoff make Wi-Fi drop out many times a second, which causes lag. Docked can pause them until the game closes (you'll be asked for your password). A wired connection avoids this."
                 a.addButton(withTitle: "Pause AirDrop and Play"); a.addButton(withTitle: "Just Play"); a.addButton(withTitle: "Cancel")
                 a.showsSuppressionButton = true; a.suppressionButton?.title = "Remember my choice"
                 let r = a.runModal()
@@ -1234,11 +1234,11 @@ struct ContentView: View {
             VStack(spacing: 8) {
                 DPad().fill(style.accent).frame(width: 46, height: 46).accessibilityHidden(true)
                 Text("Your games, all on one shelf").font(.largeTitle.weight(.semibold)).foregroundStyle(style.text).multilineTextAlignment(.center)
-                Text("Drop games anywhere in this window. From the NES to the Switch, they live together here.").foregroundStyle(style.soft).multilineTextAlignment(.center)
+                Text("Drop games anywhere in this window. From NES to Switch, they all live here.").foregroundStyle(style.soft).multilineTextAlignment(.center)
             }
             HStack(alignment: .top, spacing: 14) {
-                card("gamecontroller", "Add games", "Game files from this Mac or a drive. Docked works out the console, finds the cover and gets it ready to play.", "Add Games…", primary: true) { model.pickGame() }
-                card("magnifyingglass", "Bring in games you have", "Docked looks in OpenEmu, RetroArch, Ryujinx, folders called ROMs and your drives, then shows you the list first.", "Find Games…") { model.findGames() }
+                card("gamecontroller", "Add games", "Game files from this Mac or a drive. Docked figures out the console, finds the cover and gets it ready.", "Add Games…", primary: true) { model.pickGame() }
+                card("magnifyingglass", "Bring in games you have", "Docked checks OpenEmu, RetroArch, Ryujinx, ROMs folders and your drives, then shows you what it found.", "Find Games…") { model.findGames() }
             }.fixedSize(horizontal: false, vertical: true)
             VStack(spacing: 10) {
                 Text("Plays games from \(consoleCount) consoles").font(.caption.weight(.semibold)).foregroundStyle(style.soft)
@@ -1327,7 +1327,7 @@ struct ConsolesView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Consoles").font(.title2.weight(.semibold))
-            Text(RetroArch.installed ? "Switch games run natively. The others play in RetroArch \(RetroArch.installedVersion ?? ""), which Docked keeps inside its own folder with their saves." : "Switch games run natively. The others play in RetroArch, which Docked downloads and keeps inside its own folder the first time you add one of their games.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(RetroArch.installed ? "Switch games run natively. The others play in RetroArch \(RetroArch.installedVersion ?? ""), which Docked keeps inside its own folder with their saves." : "Switch games run natively. Other consoles play in RetroArch, which Docked downloads and keeps in its own folder the first time you need it.").foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(consoles) { c in
@@ -1371,7 +1371,7 @@ struct BiosView: View {
             Text(b.required ? "\(c.name) games need a BIOS" : "\(c.name) games play best with a BIOS").font(.title2.weight(.semibold))
             Text("A BIOS is a system file copied from your own \(c.name)\(b.onlyFor.isEmpty ? "" : ", for its CD games"). Docked can't download one for you. Choose it once and Docked keeps a copy inside its RetroArch.").fixedSize(horizontal: false, vertical: true)
             Text("It takes \(b.names).").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            if !b.required { Text("Without one, \(c.name) games start with a free stand-in. Most run, but some don't.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if !b.required { Text("Without one, \(c.name) games use a free stand-in. Most run, but some don't.").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if let note { Text(note).font(.callout).foregroundStyle(style.danger).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 Spacer()
@@ -1403,7 +1403,7 @@ struct SetupView: View {
                 }
             } else {
                 Text("Setup").font(.title2.weight(.semibold))
-                Text("These are needed once. Where there's a command, copy it, paste it into Terminal and press Return.").foregroundStyle(.secondary)
+                Text("You only need these once. If there's a command, paste it into Terminal and press Return.").foregroundStyle(.secondary)
             }
             SetupChecklist(note: model.waitingSwitch.isEmpty ? "Converting needs about 10 GB of work space, plus twice the size of each game." : "\(model.waitingSwitch.count) \(model.waitingSwitch.count == 1 ? "game is" : "games are") waiting. Each needs about twice its size plus 10 GB of work space.")
             if first != nil {
@@ -1414,7 +1414,7 @@ struct SetupView: View {
                     Button(keysFound ? "Change…" : "Choose…") { _ = model.pickKeys() }
                 }.padding(12).background(style.tile, in: RoundedRectangle(cornerRadius: 10))
             }
-            if first != nil { Label("Your game is kept here. Once everything is ready, Docked picks up where you left off, so you can close this and keep playing.", systemImage: "clock").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if first != nil { Label("Your game is saved here. Once everything's ready, Docked picks up where you left off. You can close this and keep playing.", systemImage: "clock").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             HStack {
                 if model.checking { ProgressView().controlSize(.small) }
                 if first != nil { Button("What's Needed and Why") { model.leaveSetup { model.showHelp = true } }.buttonStyle(.plain).foregroundStyle(style.accent) }

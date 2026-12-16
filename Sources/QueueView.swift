@@ -43,7 +43,7 @@ struct CleanUpView: View {
                         }
                     }
                 }.frame(height: min(330, CGFloat(items.count) * 60 + 4)).background(style.tile).clipShape(RoundedRectangle(cornerRadius: 8))
-                Text(chosen.isEmpty ? "Nothing chosen." : "Up to \(byteText(chosen.reduce(0) { $0 + $1.bytes })). Less is freed where files share space with the game.").font(.callout).foregroundStyle(.secondary)
+                Text(chosen.isEmpty ? "Nothing chosen." : "Up to \(byteText(chosen.reduce(0) { $0 + $1.bytes })). Less if files share space with the game.").font(.callout).foregroundStyle(.secondary)
             }
             HStack { Spacer(); Button("Cancel") { model.cleaning = nil }.keyboardShortcut(.cancelAction); Button("Remove") { if let c = model.cleaning { model.doCleanUp(c) } }.disabled(chosen.isEmpty) }
         }.padding(24).frame(width: 560).background(AllowQuit()).background(Backdrop())

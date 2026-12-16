@@ -95,7 +95,7 @@ extension Model {
     }
     func addWatched() {
         let p = NSOpenPanel(); p.canChooseFiles = false; p.canChooseDirectories = true; p.allowsMultipleSelection = true; p.prompt = "Watch"
-        p.message = "Choose folders, on this Mac or a drive, where you keep games. Docked adds what's in them now and anything you put there later."
+        p.message = "Choose folders on this Mac or a drive where you keep games. Docked adds what's there now and anything you add later."
         guard p.runModal() == .OK else { return }
         for u in p.urls where !watched.contains(u.path) { watched.append(u.path) }
         lookInWatched(force: true)
